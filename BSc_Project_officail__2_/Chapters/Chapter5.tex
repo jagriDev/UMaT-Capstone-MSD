@@ -1,0 +1,189 @@
+% Chapter 5
+\addtocontents{toc}{\vspace{0.8em}}
+\chapter{CONCLUSIONS AND RECOMMENDATIONS} % Main chapter title
+\addtocontents{toc}{\vspace{0.4em}}
+\label{Chapter5} % For referencing the chapter elsewhere, use \ref{Chapter5}
+
+\section{Overview}
+
+In this chapter, the study's conclusions are summarized, and the degree to which the goals and objectives stated in Chapter 1 were met is evaluated. It also discusses the challenges that were faced in this study and concludes with some suggestions for future studies. Finally, it summarizes the contribution of this project to maize disease diagnosis in Ghana.
+\subsection{ Summary of the Project}
+
+The project set out to build a two-part maize disease detection system for smallholder farmers in Ghana. The first part is a standalone, offline Raspberry Pi device that farmers can use in the field to detect Maize Streak Disease through simple LED feedback. The second is a mobile application that goes further,  offering user accounts, scan history, analytics, and an AI chatbot that works in English, Twi, and Dagbani. This dual approach grew directly out of a gap identified in Chapter Two: most existing plant disease diagnosis apps assume farmers have reliable internet and smartphones, which often isn't the case for smallholder farmers in Ghana.
+Chapter Three turned that idea into an actual design, laying out the hardware and software architecture, the interface,generally the methodology employs to carry out the project
+Chapter Four is where it all got built. This involved training and evaluating a MobileNetV3-based CNN for the mobile app alongside a lightweight, quantized binary CNN for the Raspberry Pi, then building out the full backend which entails FastAPI, Supabase, authentication, the chatbot, the dashboard, scan history, and an admin panel, and finally testing the devices under real world field conditions
+
+
+
+\section{Conclusion}
+Looking back at the objectives set out in Section 1.3, the project met what it set out to do.
+The starting point was the dataset which comprised of photos of Maize Streak Disease, and healthy maize leaves. The dataset was created on the grounds of the existing KaraAgro AI Maize dataset, with the images resized, normalized, and augmented for all applicable conditions. A CNN models were trained,quantised and deployed which performed well on the test set. 
+From there, the model became the backbone of the system's two diagnostic tools. The Raspberry Pi device which entails a camera, on-device inference, and a simple LED to show the result was built and put through field testing, which confirmed it does what it needed to do: run the whole process, from photo to result, with no internet connection and no smartphone involved. It only handles binary MSV detection, but that wasn't an oversight it's a direct result of the decision to rely on LED feedback rather than a screen, and this trade-off was reasoned through in Chapter Three. The mobile application, meanwhile, is the more full-featured side of the system. Built on FastAPI and Supabase, it handles the full  diagnosis along with user accounts, scan history, treatment and recommendations tailored to what was detected plus YouTube videos, dashboard analytics, and a chatbot that answers farmers' questions in English, Twi, and Dagbani which is a small addition that makes a real difference for accessibility across Ghana's maize-growing regions.
+When both channels were evaluated side by side in Chapter Four, the trade-off between them became clear: the Raspberry Pi is quick and works completely offline, the mobile app does same but needs a browser-capable device and, for features like history, YouTube videos, and the chatbot, at least occasional internet access. Put together, these results suggest the project achieved what it aimed to, a two-part maize disease detection system that directly answers the gaps found in the literature review: dependence on internet connectivity, dependence on smartphone ownership, and the absence of testing against the disease presentations that actually matter for Ghanaian maize.
+\section{Limitations}
+
+
+
+\begin{enumerate}[label=\roman*.]
+  \item The Raspberry Pi device's LED-only feedback restricts it to binary classification; it cannot report which other diseases is present, only whether MSV symptoms are detected, meaning a farmer using the device would need to consult an extension officer for a fuller diagnosis of any non-MSV disease.
+
+  \item The system makes no provision for co-infection against different diseases at the same time, or for deficiency symptoms of nutrients that can manifest visually similar to those that are found in the target diseases, as noted in the scope of Chapter One.
+  
+  \item The hardware prototype has achieved functionality, yet remains unprotective against harsh weather conditions or ruggedized for prolonged outdoor use, and the cost and manufacturing implications of making the device beyond the initial few prototype units are still being evaluated.
+  
+  \item Field testing of the Raspberry Pi device was conducted under controlled, field conditions rather than during an extended deployment with real farmers in a working agricultural setting, so usability findings should be treated as preliminary.
+
+\end{enumerate}
+
+\section{Recommendation and Future Work}
+
+Building on what this project achieved and where it fell short, a few directions stand out for future work:
+
+\begin{enumerate}[label=\roman*.]
+  \item Run a longer field trial with real farmers over a full growing season, to see how both tools hold up outside controlled testing.
+
+  \item Look into cheap display options, like a small e-ink or LCD screen, so the Raspberry Pi device could show more than just a binary result without adding much cost or power draw.
+
+  \item Teach the model to recognize co-infections and flag nutrient-deficiency symptoms as "possible deficiency, consult extension officer" rather than forcing every image into the existing categories.
+
+  \item Weatherproof the Raspberry Pi enclosure and look into what it would take, cost- and supply-chain-wise, to manufacture it at a scale that extension officers could actually distribute.
+  
+  \item Add more Ghanaian languages to the chatbot and interface beyond Twi and Dagbani, guided by where the system's users actually are.
+  
+  \item Explore linking up with existing agricultural extension and market-information platforms, so disease data collected by the system could feed into regional surveillance efforts
+
+\end{itemize}
+
+
+
+% ============================================================
+% UMaT References Section
+% Continuation of main thesis document — starts on new page
+% ============================================================
+
+% ============================================================
+% UMaT References Section
+% Continuation of main thesis document — starts on new page
+% ============================================================
+
+\newpage
+
+\addcontentsline{toc}{chapter}{REFERENCES}
+
+\begin{center}
+    {\large \textbf{REFERENCES}}
+\end{center}
+
+\vspace{0.5cm}
+
+\begin{enumerate}[
+  leftmargin=2em,
+  labelwidth=0pt,
+  labelindent=0pt,
+  label={},
+  itemindent=-2em,
+  itemsep=6pt
+]
+
+\item Acevedo-Siaca, L. and Goldsmith, P.D. (2020), ``Soy-maize crop rotations in Sub-Saharan Africa: A literature review'', \textit{International Journal of Agronomy}.
+
+\item Akogo, D., Nakatumba-Nabende, J. and Samori, I. (2022), ``KaraAgro AI Maize Dataset'', \textit{Dataset Ninja}, Available at: https://datasetninja.com/kara-agro-ai-maize (Accessed: 15 March 2026).
+
+\item Alcal\'{a} Brise\~{n}o, R.I., Batuman, O., Brawner, J., Cuellar, W.J., Delaquis, E., Etherton, B.A., French-Monar, R.D., Kreuze, J.F., Navarrete, I., Ogero, K., Plex Sul\'{a}, A.I., Yilmaz, S. and Garrett, K.A. (2023), ``Translating virome analyses to support biosecurity, on-farm management, and crop breeding'', \textit{Frontiers in Plant Science}.
+
+\item Aliyu, K.T., Huising, J., Kamara, A.Y., Jibrin, J.M., Mohammed, I.B., Nziguheba, G., Adam, A.M. and Vanlauwe, B. (2021), ``Understanding nutrient imbalances in maize (\textit{Zea mays} L.) using the diagnosis and recommendation integrated system (DRIS) approach in the maize belt of Nigeria'', \textit{Scientific Reports}.
+
+\item Arnal Barbedo, J.G. (2019), ``Plant disease identification from individual lesions and spots using deep learning'', \textit{Biosystems Engineering}, pp. 96--107.
+
+\item Asante, B.O., Prah, S., Temoso, O., Boateng, F. and Gyinadu, A. (2024), ``Impacts of multivalued interventions on maize farmers' welfare: evidence from SIPMA development project in Ghana'', \textit{Heliyon}.
+
+\item Atila, \"{U}., U\c{c}ar, M., Akyol, K. and U\c{c}ar, E. (2021), ``Plant leaf disease classification using EfficientNet deep learning model'', \textit{Ecological Informatics}.
+
+\item Ba, M.N. (2017), ``Competitiveness of maize value chains for smallholders in West Africa: Case of Benin, Ghana and C\^{o}te d'Ivoire'', \textit{Agricultural Sciences}, pp. 1372--1401.
+
+\item Blankson, D., Asare-Bediako, E., Frimpong, K.A., Ampofo, E., Taah, K.J. and Van der Puije, G.C. (2018), ``Incidence and severity of maize streak disease: The influence of tillage, fertilizer application and maize variety'', \textit{African Journal of Agricultural Research}, pp. 551--560.
+
+\item Boullouz, M., Bindraban, P.S., Kissiedu, I.N., Kouame, A., Devkota, K. and Atakora, W.K. (2022), ``An integrative approach based on crop modelling and geospatial and statistical analysis to quantify and explain the maize (\textit{Zea mays}) yield gap in Ghana'', \textit{Frontiers in Soil Science}.
+
+\item Bouraya, S. and Belangour, A. (2024), ``Evaluating the real-world application efficacy of MobileNet models'', \textit{International Journal of Engineering Trends and Technology}, pp. 197--202.
+
+\item Charles, A.K., Muiru, W.M., Miano, D.W. and Kimenju, J.W. (2019), ``Distribution of common maize diseases and molecular characterization of maize streak virus in Kenya'', \textit{Journal of Agricultural Science}, pp. 47.
+
+\item Chehade, A., Ragusa, E., Gastaldo, P. and Zunino, R. (n.d.), ``Energy-efficient deep learning for traffic classification on microcontrollers'', \textit{DITEN, University of Genoa}.
+
+\item Coulibaly, S., Kamsu-Foguem, B., Kamissoko, D. and Traore, D. (2019), ``Deep neural networks with transfer learning in millet crop images'', \textit{Computers in Industry}, pp. 115--120.
+
+\item Devarajan, D., Allafi, R., Obayya, M. and Nemri, N. (2026), ``AI-based real time disease diagnosis in plants using deep learning driven CNNs'', \textit{Scientific Reports}.
+
+\item Dita, M.A., Elzein, A.T., Huguet, R. and Teixid\'{o}, N. (2023), ``Detection of plant viruses using molecular methods'', in El-Din, A.A. (ed.), \textit{Plant Virology: Methods and Protocols}, IntechOpen.
+
+\item El Khalfi, C., Harkani, A., Ouhemi, H., Benabdelouahab, T. and Elaissaoui, A. (2024), ``Sustainable maize production and carbon footprint in arid land context: challenges and perspectives'', in Kaushik, P. (ed.), \textit{New Prospects of Maize}, IntechOpen.
+
+\item Emeraghi, M., Achigan-Dako, E.G., Nwaoguala, C.N.C. and Oselebe, H. (2021), ``Maize streak virus research in Africa: an end or a crossroad'', \textit{Theoretical and Applied Genetics}, pp. 3785--3803.
+
+\item Erenstein, O., Jaleta, M., Sonder, K., Mottaleb, K. and Prasanna, B.M. (2022), ``Global maize production, consumption and trade: trends and R\&D implications'', \textit{Food Security}, pp. 1295--1319.
+
+\item FAO (2025), ``Harvested area of maize in Ghana from 2010 to 2023 (in 1,000 hectares)'', \textit{Statista}, Available at: https://www.statista.com/statistics/1610734/annual-harvested-area-of-maize-in-ghana/ (Accessed: 25 March 2026).
+
+\item Ferentinos, K.P. (2018), ``Deep learning models for plant disease detection and diagnosis'', \textit{Computers and Electronics in Agriculture}, pp. 311--318.
+
+\item Fuentes, A., Yoon, S., Kim, S.C. and Park, D.S. (2017), ``A robust deep-learning-based detector for real-time tomato plant diseases and pests recognition'', \textit{Sensors}, 2022.
+
+\item Godwin, N. and Johnson, M. (n.d.), ``A smart IoT framework for climate-resilient and sustainable maize farming in Uganda'', \textit{CoCIS, Makerere University}.
+
+\item Gole, P., Bedi, P., Marwaha, S., Haque, M.A. and Deb, C.K. (2023), ``TrIncNet: a lightweight vision transformer network for identification of plant diseases'', \textit{Frontiers in Plant Science}.
+
+\item Gong, R., Zhang, H., Li, G. and He, J. (2025), ``Edge computing-enabled smart agriculture: technical architectures, practical evolution, and bottleneck breakthroughs'', \textit{Sensors}.
+
+\item Hampf, A.C., Nendel, C., Strey, S. and Strey, R. (2021), ``Biotic yield losses in the Southern Amazon, Brazil: Making use of smartphone-assisted plant disease diagnosis data'', \textit{Frontiers in Plant Science}.
+
+\item Howard, A.G., Zhu, M., Chen, B., Kalenichenko, D., Wang, W., Weyand, T., Andreetto, M. and Adam, H. (2017), ``MobileNets: Efficient convolutional neural networks for mobile vision applications'', \textit{arXiv}, 1704.04861, Available at: https://arxiv.org/abs/1704.04861.
+
+\item Hughes, D.P. and Salath\'{e}, M. (2015), ``An open access repository of images on plant health to enable the development of mobile disease diagnostics'', \textit{arXiv}, 1511.08060, Available at: https://arxiv.org/abs/1511.08060.
+
+\item Jafar, A., Bibi, N., Naqvi, R.A., Sadeghi-Niaraki, A. and Jeong, D. (2024), ``Revolutionizing agriculture with artificial intelligence: Plant disease detection methods, applications, and their limitations'', \textit{Frontiers in Plant Science}.
+
+\item Kamilaris, A. and Prenafeta-Bold\'{u}, F.X. (2018), ``Deep learning in agriculture: A survey'', \textit{Computers and Electronics in Agriculture}, pp. 70--90.
+
+\item Karavina, C. (2014), ``Maize streak virus: a review of pathogen occurrence, biology and management options for smallholder farmers'', \textit{African Journal of Agricultural Research}, pp. 2736--2742.
+
+\item Lu, Y., Yi, S., Zeng, N., Liu, Y. and Zhang, Y. (2017), ``Identification of rice diseases using deep convolutional neural networks'', \textit{Neurocomputing}, pp. 378--384.
+
+\item Martin, D.P. and Shepherd, D.N. (2009), ``The epidemiology, economic impact and control of maize streak disease'', \textit{Food Security}, pp. 305--315.
+
+\item Martey, E., Onumah, J.A. and Adusah-Poku, F. (2025), ``Maize price shocks, food consumption and the mediating role of access to market in Ghana'', \textit{Food Policy}.
+
+\item Mohanty, S.P., Hughes, D.P. and Salath\'{e}, M. (2016), ``Using deep learning for image-based plant disease detection'', \textit{Frontiers in Plant Science}.
+
+\item Mrisho, L.M., Mbilinyi, N., Ndalahwa, M., Ramcharan, A.M., Kehs, A.K., McCloskey, P.C., Murithi, H., Hughes, D.P. and Legg, J.P. (2020), ``Accuracy of a smartphone-based object detection model, PlantVillage Nuru, in identifying the foliar symptoms of the viral diseases of cassava -- CMD and CBSD'', \textit{Frontiers in Plant Science}.
+
+\item Mugisho, G.M., Ngalo, L.M. and Lukeba, F.N. (2024), ``Vulnerability and adaptation of maize smallholder farmers to climate change: A Sub-Saharan African context'', \textit{Discover Agriculture}, 10.
+
+\item Mushayi, M., Shimelis, H., Derera, J. and Tesfamariam, E. (2025), ``Breeding for resistance to maize streak virus: challenges, progress and future directions: a review'', \textit{Frontiers in Plant Science}.
+
+\item Mwaza, E., Khakata, E. and Kofi, I. (2023), ``Maize disease detection using convolutional neural network'', \textit{E3S Web of Conferences}.
+
+\item Nyakuri, J.P., Nkundineza, C., Gatera, O., Nkurikiyeyezu, K. and Mwitende, G. (2025), ``AI and IoT-powered edge device optimized for crop pest and disease detection'', \textit{Scientific Reports}.
+
+\item Quarshie, P.T., Abdulai, A. and Fraser, E.D.G. (2021), ``Africa's `Seed' Revolution and Value Chain Constraints to Early Generation Seeds Commercialization and Adoption in Ghana'', \textit{Frontiers in Sustainable Food Systems}.
+
+\item Ramcharan, A., Baranowski, K., McCloskey, P., Ahmed, B., Legg, J. and Hughes, D.P. (2017), ``Deep learning for image-based cassava disease detection'', \textit{Frontiers in Plant Science}.
+
+\item Rezende, V.C., Costa, M.V.C., Santos, A. and Lim\~{a}o de Oliveira, R.C. (2019), ``Image Processing with Convolutional Neural Networks for Classification of Plant Diseases'', \textit{2019 8th Brazilian Conference on Intelligent Systems (BRACIS)}.
+
+\item Sandler, M., Howard, A., Zhu, M., Zhmoginov, A. and Chen, L.-C. (2018), ``MobileNetV2: Inverted residuals and linear bottlenecks'', in \textit{Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR 2018)}, pp. 4510--4520.
+
+\item Shiferaw, B., Prasanna, B.M., Hellin, J. and B\"{a}nziger, M. (2011), ``Crops that feed the world 6: Past successes and future challenges to the role played by maize in global food security'', \textit{Food Security}, pp. 307--327.
+
+\item Sibiya, M. and Sumbwanyambe, M. (2019), ``A computational procedure for the recognition and classification of maize leaf diseases out of healthy leaves using convolutional neural networks'', \textit{AgriEngineering}, pp. 119--131.
+
+\item Taku-Forchu, N., Lambert, M.D., Retallick, M.S., Ulmer, J.D. and Opit, G.P. (2023), ``Drivers of farmers' adoption of hermetic storage bags in Ghana'', \textit{Journal of International Agricultural and Extension Education}, pp. 116--136.
+
+\item Tan, M. and Le, Q.V. (2019), ``EfficientNet: Rethinking model scaling for convolutional neural networks'', in \textit{Proceedings of the 36th International Conference on Machine Learning (ICML 2019)}, pp. 6105--6114. PMLR.
+
+\item Tummala Sai Vivek Reddy, K., Kummari Vamshi, K., Kura Akhilesh, K., Kallepu Akanksha, K. and Mohan Babu, M. (2023), ``Rice leaf disease detection using CNN'', \textit{International Journal for Research in Applied Science and Engineering Technology (IJRASET)}, pp. 480--485.
+
+\item Zhou, Z., Zhang, Y., Gu, Z. and Yang, S.X. (2023), ``Deep learning approaches for object recognition in plant diseases: A review'', \textit{Intelligence \& Robotics}, pp. 514--537.
+
+\end{enumerate}
+
