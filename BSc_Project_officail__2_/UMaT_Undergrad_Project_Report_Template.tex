@@ -1,0 +1,677 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Masters/Doctoral Thesis 
+% LaTeX Template for UMaT SPS
+% Prepared by
+% Dr Hamidu Abdel-Fatao; and
+% Dr Stephen Anokye
+% This template is based on a template by:
+% Steve Gunn (http://users.ecs.soton.ac.uk/srg/softwaretools/document/templates/)
+% Sunil Patel (http://www.sunilpatel.co.uk/thesis-template/)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%----------------------------------------------------------------------------------------
+%	PACKAGES AND OTHER DOCUMENT CONFIGURATIONS
+%----------------------------------------------------------------------------------------
+\documentclass[12pt, onehalfspacing, liststotoc, oneside, parskip, headsepline, UKenglish]{Template_Configurations} % The class file specifying the document structure
+
+\setlength{\parskip}{1em}  % Space between paragraphs
+\setlength{\parindent}{0pt}  % No indentation
+\usepackage[a4paper, top=1in, bottom=1in, left=1.2in, right=1in]{geometry}		% Margin settings
+
+\usepackage[utf8]{inputenc} % Required for inputting international characters
+\usepackage[T1]{fontenc} % Output font encoding for international characters
+\usepackage{newtxtext,newtxmath} % To Set document to Time New Roman Font
+\usepackage{subcaption}
+\usepackage{textcomp} % For \textohm (ohm symbol)
+\usepackage{etoolbox} % provides \patchcmd
+\patchcmd{\endabstract}{\null}{}{}{} % replaces \null with third argument (empty)
+
+\usepackage[autostyle=true]{csquotes} % Required to generate language-dependent quotes in the bibliography
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\usepackage[backend=bibtex,style=authoryear,natbib=true,uniquename=false,maxcitenames=2,maxbibnames=99,giveninits=true,dashed=false]{biblatex} % Use biber backend for better customization
+
+\addbibresource{references.bib} % The filename of the bibliography
+
+\DeclareNameAlias{sortname}{family-given}
+\DeclareDelimFormat{nameyeardelim}{\addcomma\space} % Adds comma before year in citations
+\renewbibmacro*{date+extrayear}{% Adds comma before year in bibliography
+	\setunit{\addcomma\space}%
+	\printtext[parens]{%
+		\printfield{labelyear}%
+		\printfield{extrayear}}}
+
+\DeclareFieldFormat{sentencecase}{#1} % Ensures no punctuation after title
+\renewcommand{\newunitpunct}{\addcomma\space} % Changes period after names to comma
+
+% Remove "In:"
+\renewbibmacro{in:}{}
+\usepackage{xpatch}
+\xpatchbibmacro{name:andothers}{%
+	\bibstring{andothers}%
+}{%
+	\bibstring[\emph]{andothers}%
+}{}{}
+\setlength{\bibhang}{2em} 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Make "et al." italic in all citations and bibliography
+\DefineBibliographyStrings{english}{
+	andothers = {\textit{et al\adddot}}
+}
+
+\usepackage{mathptmx}
+
+\usepackage{titlesec, titletoc}
+\titleformat{\chapter}[display]
+{\fontsize{14}{24} \bfseries \centering}{\MakeUppercase{\chaptertitlename}\ \thechapter}{-6pt}{\normalsize \MakeUppercase}
+\titlespacing*{\chapter}{-10pt}{-45pt}{6pt}
+
+\newcommand{\keyword}[1]{\textbf{#1}}
+\newcommand{\tabhead}[1]{\textbf{#1}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\file}[1]{\texttt{\bfseries#1}}
+\newcommand{\option}[1]{\texttt{\itshape#1}}
+\renewcommand{\indexname}{INDEX}
+
+
+
+\usepackage{graphicx}	% for inseting images
+\graphicspath{{./res/}}		% Set images/videos path
+
+\usepackage{enumitem}	% enable labelled lists like (roman, alph, arabic)
+\usepackage{array}	% enables the use of 'm' specifier when inseritng tables with fixed width
+\usepackage{tabularx}
+\usepackage{caption}
+\usepackage{float}	% to adjust table positions
+\usepackage{longtable}
+\usepackage{microtype}
+\usepackage{etoc}
+\usepackage{ltablex} % in preamble, instead of longtable + tabularx separately
+\keepXColumns
+\usepackage{multirow}
+\usepackage{hyphenat}
+\usepackage{lipsum}
+\usepackage[nottoc,numbib]{tocbibind}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{tocloft}
+\setlength{\cftbeforechapskip}{24pt}  
+\setlength{\cftparskip}{0pt}     
+\renewcommand{\cftchapafterpnum}{\vspace{0pt}} 
+
+%\usepackage{caption}
+
+\usepackage{pgfgantt}
+\usepackage{lscape}
+\usepackage{setspace}
+
+
+\hypersetup{
+	colorlinks=true,
+	linkcolor=black,    % Color of internal links
+	urlcolor=black,     % Color of external links
+	citecolor=black,    % Color of citations
+	pdfborder={0 0 0}   % Removes the border around links
+}
+
+% Additional customization for specific fields if necessary
+\renewcommand*{\newunitpunct}{\addcomma\space} % Replace full stops as unit punctuation with commas
+\renewbibmacro{in:}{}
+
+\DeclareFieldFormat[article]{volume}{\addcomma\space Vol.~#1,\addspace}   % Vol. 12, [space]
+\DeclareFieldFormat[article]{number}{\space No.~#1}
+
+\setlength{\cftfignumwidth}{7em}
+
+\setlist[enumerate]{itemsep=0.2em, parsep=0pt}
+
+% Customize the List of Figures
+
+\renewcommand{\cftfigfont}{\normalfont\centering} % Set font style for figure entries
+\renewcommand{\cftfigpagefont}{\hfill}
+\renewcommand{\cftfigleader}{\cftdotfill{\cftdotsep}} % Add dots between figure name and page number
+\renewcommand{\cftdotsep}{\cftnodots}
+\setlength{\cftfigindent}{0pt} % Adjust the indentation of figure names
+\setlength{\cftbeforefigskip}{4pt}  % Adjust vertical space before figure entries
+\renewcommand{\cftfigleader}{\cftdotfill{\cftsecdotsep}} % Dots between figure names and page numbers
+\renewcommand{\cftfigaftersnumb}{\quad} % Add space between number and title
+\setlength{\cftfignumwidth}{10em}
+%\renewcommand\cftafterloftitle{\newline Figure \hfill Title  \hfill Page }
+
+\makeatletter
+\renewcommand{\@chapter}[2][]{%
+	\ifnum \c@secnumdepth >\m@ne
+	\if@mainmatter
+	\refstepcounter{chapter}%
+	\typeout{\@chapapp\space\thechapter.}%
+	\addcontentsline{toc}{chapter}%
+	{\protect\numberline{\thechapter}#1}%
+	\else
+	\addcontentsline{toc}{chapter}{#1}%
+	\fi
+	\else
+	\addcontentsline{toc}{chapter}{#1}%
+	\fi
+	\chaptermark{#1}%
+	\addtocontents{lof}{\protect\addvspace{0\p@}}% Remove space in LoF
+	\addtocontents{lot}{\protect\addvspace{0\p@}}% Remove space in LoT
+	\if@twocolumn
+	\@topnewpage[\@makechapterhead{#2}]%
+	\else
+	\@makechapterhead{#2}%
+	\@afterheading
+	\fi}
+\makeatother
+
+% Bold figure captions but not the list of figures
+\captionsetup[figure]{labelfont={bf},textfont={bf}}
+\usepackage{caption}
+\captionsetup[table]{
+	skip = 1pt,
+	indention=2em,
+	justification=raggedright,
+	singlelinecheck=off,
+	format=plain,
+	labelsep=space,
+	labelfont=bf,
+	textfont=bf,
+	width=\textwidth,
+	margin={0pt,0pt}
+}
+
+\usepackage{tocloft}
+%
+%\cftsetindents{table}{0em}{2em}
+
+\renewcommand{\cftfigfont}{}
+\renewcommand{\cftfigpagefont}{}
+
+
+% This part for list of tables
+\renewcommand{\cfttabindent}{0pt} % No indentation
+\setlength{\cftbeforetabskip}{4pt} % Space between entries
+\setlength{\cfttabnumwidth}{12em}
+\setlength{\cftbeforechapskip}{0pt}
+
+% To add CHAPTER in ToC
+\renewcommand{\cftchappresnum}{CHAPTER\space}
+\renewcommand{\cftchapnumwidth}{7em}
+\setlength{\cftbeforechapskip}{0pt}
+\renewcommand{\cftchapafterpnum}{\vspace{2pt}}
+%\addtocontents{toc}{\protect\vspace{12pt}}
+
+
+
+% Force zero spacing between front‑matter ToC entries
+\setlength{\cftbeforechapskip}{0pt}
+\renewcommand{\cftchapafterpnum}{}   % remove extra space after page number
+
+% Remove any \vspace commands that might sneak into the .toc file
+\let\oldaddcontentsline\addcontentsline
+\renewcommand{\addcontentsline}[3]{%
+	\oldaddcontentsline{#1}{#2}{\ignorespaces#3\unskip}%
+}
+
+% Additionally, patch \addchap to not add its own spacing
+\makeatletter
+\renewcommand{\@chapter}[2][]{%
+	\ifnum \c@secnumdepth >\m@ne
+	\if@mainmatter
+	\refstepcounter{chapter}%
+	\typeout{\@chapapp\space\thechapter.}%
+	\addcontentsline{toc}{chapter}{%
+		\protect\numberline{\thechapter}#1}%
+	\else
+	\addcontentsline{toc}{chapter}{#1}%
+	\fi
+	\else
+	\addcontentsline{toc}{chapter}{#1}%
+	\fi
+	\chaptermark{#1}%
+	\addtocontents{lof}{\protect\addvspace{0\p@}}%
+	\addtocontents{lot}{\protect\addvspace{0\p@}}%
+	\if@twocolumn
+	\@topnewpage[\@makechapterhead{#2}]%
+	\else
+	\@makechapterhead{#2}%
+	\@afterheading
+	\fi}
+\makeatother
+
+\titleformat{\section}
+{\normalfont\normalsize\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}
+{\normalfont\normalsize}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}
+{\normalfont\normalsize\itshape}{\thesubsubsection}{0.6em}{}
+
+\titlespacing{\section}{0pt}{0.2ex plus 0.1ex}{0.2ex plus 0.1ex}
+\titlespacing{\subsection}{0pt}{0.2ex plus 0.1ex}{0.2ex plus 0.1ex}
+\titlespacing{\subsubsection}{0pt}{0.2ex plus 0.1ex}{0.2ex plus 0.1ex}
+
+\titlespacing{\section}{0pt}{12pt plus 2pt}{4pt}
+\titlespacing{\subsection}{0pt}{8pt plus 2pt}{4pt}
+\titlespacing{\subsubsection}{0pt}{6pt plus 1pt}{4pt}
+
+\setlength{\cftbeforesecskip}{1pt}
+\setlength{\cftbeforesubsecskip}{0pt}
+
+\makeatletter
+\renewcommand*\l@chapter[2]{%
+	\ifnum \c@tocdepth >\m@ne
+	\addpenalty{-\@highpenalty}%
+	\vskip \cftbeforechapskip   % uses your set length
+	\setlength\@tempdima{1.5em}%
+	\begingroup
+	\parindent \z@ \rightskip \@pnumwidth
+	\parfillskip -\@pnumwidth
+	\leavevmode \bfseries
+	\advance\leftskip\@tempdima
+	\hskip -\leftskip
+	#1\nobreak\hfil \nobreak\hb@xt@\@pnumwidth{\hss #2}\par
+	\penalty\@highpenalty
+	\endgroup
+	\fi}
+\makeatother
+
+%-------------------------------------------------------------------------------
+%	THESIS INFORMATION
+%------------------------------------------------------------------------
+
+\thesistitle{A Project Report Entitled} % Your thesis title, this is used in the title and abstract, print it elsewhere with \ttitle
+\examiner{} % Your examiner's name, this is not currently used anywhere in the template, print it elsewhere with \examname
+\degree{} % Your degree name, this is used in the title page and abstract, print it elsewhere with \degreename
+\author{Your Full Name} % Your name, this is used in the title page and abstract, print it elsewhere with \authorname
+\addresses{} % Your address, this is not currently used anywhere in the template, print it elsewhere with \addressname
+
+\keywords{} % Keywords for your thesis, this is not currently used anywhere in the template, print it elsewhere with \keywordnames
+\university{\href{https://www.umat.edu.gh/}{  UNIVERSITY OF MINES AND TECHNOLOGY, TARKWA}} % Your university's name and URL, this is used in the title page and abstract, print it elsewhere with \univname
+\department{{DEPARTMENT OF ********* }} % Your department's name and URL, this is used in the title page and abstract, print it elsewhere with \deptname
+\group{} % Your research group's name and URL, this is used in the title page, print it elsewhere with \groupname
+\faculty{{FACULTY OF COMPUTING AND MATHEMATICAL SCIENCES}} % Your faculty's name and URL, this is used in the title page and abstract, print it elsewhere with \facname
+
+\AtBeginDocument{
+	\hypersetup{pdftitle=\ttitle} % Set the PDF's title to your title
+	\hypersetup{pdfauthor=\authorname} % Set the PDF's author to your name
+	%\hypersetup{pdfkeywords=\keywordnames} % Set the PDF's keywords to your keywords
+}
+
+\linespread{1.5}
+
+\DeclareCaptionLabelSeparator{mysep}{\hspace{0.2cm}  }
+\captionsetup{format=plain, font=normalfont, labelfont=bf, labelsep=mysep}
+
+\makeatletter
+
+\renewcommand{\l@figure}[2]{%
+	\ifnum \c@tocdepth >\z@
+	\vskip \z@ \@plus.2\p@
+	\setlength\@tempdima{5em}%
+	\begingroup
+	\parindent \z@
+	\rightskip \@pnumwidth
+	\parfillskip -\@pnumwidth
+	\leavevmode
+	\advance\leftskip\@tempdima
+	\hskip -\leftskip
+	#1\hfil \nobreak\hb@xt@\@pnumwidth{\hss #2}\par
+	\endgroup
+	\fi
+}
+
+\renewcommand{\l@table}[2]{%
+	\ifnum \c@tocdepth >\z@
+	\vskip \z@ \@plus.2\p@
+	\setlength\@tempdima{5em}%
+	\begingroup
+	\parindent \z@
+	\rightskip \@pnumwidth
+	\parfillskip -\@pnumwidth
+	\leavevmode
+	\advance\leftskip\@tempdima
+	\hskip -\leftskip
+	#1\hfil \nobreak\hb@xt@\@pnumwidth{\hss #2}\par
+	\endgroup
+	\fi
+}
+
+\begin{document}
+	\pagestyle{empty}
+	\frontmatter % Use roman page numbering style (i, ii, iii, iv...) for the pre-content pages
+	\clearpage
+	\thispagestyle{empty}
+	%----------------------------------------------------------------------------------------
+	%	TITLE PAGE
+	%----------------------------------------------------------------------------------------
+	
+	\begin{titlepage}
+		\large
+		\begin{center}
+			
+			{\scshape \univname\par}\vspace{0cm} % University name
+			
+			{ FACULTY OF  COMPUTING AND MATHEMATICAL SCIENCES}\\[0.02cm] % Thesis type
+			
+			{  DEPARTMENT OF COMPUTER SCIENCE AND ENGINEERING}\\[0.8cm] % Thesis type
+			
+			\vspace{0.1cm}
+			{ A PROJECT REPORT ENTITLED}\\[0.1cm] % Thesis type
+			{DEVELOPMENT OF A SMART MAIZE STREAK DISEASE DETECTION SYSTEM}\\[0.8cm] % Thesis type
+			
+			{  BY}\\[0.02cm] 
+			{ KELWINI VINE VOLSUGKA}\\[0.1cm]
+			{ ABOAGYE JONATHAN}\\[0.1cm]
+			{ NKETSIAH GLORIA}\\[0.1cm]
+			{ ASIEDU SANDRA}\\[0.1cm]
+			{ SAVIOUR BLAY-MIEZAH}\\[0.7cm]
+			%{INDEX NUMBER: PH622100520}\\[0.3cm] % Thesis type 
+			
+			{  SUBMITTED IN PARTIAL FULFILMENT OF THE REQUIREMENT FOR THE AWARD OF THE DEGREE OF BACHELOR OF SCIENCE IN COMPUTER SCIENCE AND ENGINEERING }\\[2.0cm] % 
+			
+			{  PROJECT SUPERVISOR}\\[0.8cm] % 
+			
+			.............................................................\\[0.02cm]
+			
+			%.............................................................\\[0.0cm]
+			{ GEORGE E.Y. OKAI }\\[1.5cm]
+			
+			{  TARKWA, GHANA }\\[0.4cm]% Date
+			{ AUGUST 2026}\\% Date
+			%\includegraphics{logo.jpg} % University/department logo - uncomment to place it
+			
+		\end{center}
+	\end{titlepage}
+	
+	
+	
+	
+	
+	%----------------------------------------------------------------------------------------
+	%	DECLARATION PAGE
+	%-------------------------------------------------------------------------------
+	
+	
+	% \setcounter{page}{1}
+	\vspace{-20pt}
+	\begin{declaration} 
+		\addchaptertocentry{\authorshipname} % Add the declaration to the table of contents
+		We declare that this work is my own work. It is being submitted for the degree Bachelor of Science in Computer Science and Engineering at the University of Mines and Technology (UMaT), Tarkwa. It has not been submitted for any degree or examination in any other University.\vspace{+20pt}
+		
+		Name: \qquad Kelwini Vine Volsugka \vspace{-0.2pt}
+		
+		\noindent Signature: \rule{7cm}{0.8pt}\\
+		
+		Name: \qquad Aboagye Jonathan \vspace{-0.2pt}
+		
+		\noindent Signature: \rule{7cm}{0.8pt}\\
+		
+		Name: \qquad Nketsiah Gloria \vspace{-0.2pt}
+		
+		\noindent Signature: \rule{7cm}{0.8pt}\\
+		
+		Name: \qquad Asiedu Sandra \vspace{-0.2pt}
+		
+		\noindent Signature: \rule{7cm}{0.8pt}\\
+		
+		Name: \qquad Saviour Blay-Miezah \vspace{-0.2pt}
+		
+		\noindent Signature: \rule{7cm}{0.8pt}\\
+		
+		\vspace{0.8cm}
+		
+		\hspace{5.3em} day of\vspace{-10pt} \hspace{9em} (year)\vspace{-5pt}
+		
+		\noindent \rule[0.5em]{5em}{0.5pt} \hspace{3.5em} \rule[0.5em]{8em}{0.5pt} \hspace{3.2em} \rule[0.5em]{5em}{0.5pt} % This prints a line to write the date
+	\end{declaration}
+	
+	%\cleardoublepage
+	
+	%-------------------------------------------------------------------------------
+	%	ABSTRACT PAGE
+	%-------------------------------------------------------------------------------
+	
+	\begin{abstract}
+		\vspace{4pt}
+		\addchaptertocentry{\abstractname} 
+
+ Various diseases affect the maize crop, but the most prevalent in sub-Saharan Africa is the Maize Streak Disease(MSD). The Maize Streak Disease does not only affect the maize crop but other ceareal crops. MSD has the tendency to cause about 70\% to 100\% crop yield loss when it attacks the crop at an early stage and it is not detected and treated.
+ In Ghana, majority of the farmers rely on manual inspection and agricultural extention officers who can only cover a fraction of smallholder farmers.In most remote areas, extention officers hardly visit and when they do, detection is mostly subject to the experience of the officer. Available platforms for MSD detection are mostly smartphone applications which often depend on network connectivity but for a few.
+ The gap is not accuracy, deep learning now matches expert accuracy on plant disease image, the gap here is access. Every tool out there assumes the farmers owns and can operate a smartphone, we took out the assumption and built for both cases. We used a mobilenetV3small convolutional neural network adapted with by two-phase transfer learning on the KaraAgro AI Maize dataset plus custom dataset and quantised to tensorflow lite for deployment on a raspberry pi 4 model B with a camera module 3. With our device, no screen, no smartphone, it detects when a leaf is held steady before the camera, classifies it on-device, and reports the result through three indicator LEDs and an audible buzzer, rendering the diagnosis legible both visually and audibly under field conditions.We also built a mobile application that run in three languages; Twi, English and Dagbani with a chatbot and once a disease is detected it gives a guide to treatment. The trained model achieved 99.02\% accuracy on a held-out test set of 922 images, with F1 score of 0.990. Operating on a threshold of 0.90 selected from the measured coverage-accuracy trade-off. The threshold intercepts seven of the nine errors, and was shown to strictly dominate the higher candidate value of 0.95. Post-training quantisation reduced aggregate accuracy by 0.65\% points but no prediction was altered above the operating threshold, leaving deployed accuracy unchanged.
+This system is a prove that useful plant disease diagnosis can be delivered on low-cost,fully offline hardware suitable for rural Ghanaian agriculture.
+\end{abstract}
+	
+	
+	
+	%----------------------------------------------------------------------------------------
+	%	DEDICATION
+	%-----------------------------------------------------------------------------
+	\begin{dedication}
+		\centering
+		\vspace{4pt}
+		\addchaptertocentry{\dedicationname} 
+		We dedicate this project to our families and loved ones whose unwavering support, encouragement and sacrifices have made this achievement possible. And to each of us, we brought our own journey, challenges, and sources of strength into this collaboration.
+	\end{dedication}
+	
+	
+	
+	%----------------------------------------------------------------------------------------
+	%	ACKNOWLEDGEMENTS
+	%----------------------------------------------------------------------------------------
+	
+	\begin{acknowledgements}
+		\vspace{2pt}
+		\addchaptertocentry{\acknowledgementname} 
+		
+		We attribute our achievements to the Almighty God, who has guided and supported us
+throughout our journey. A heartfelt acknowledgment goes to Mr. George E.Y Okai, our
+supervisor, whose unwavering dedication and brilliant insights have been instrumental in
+making this project a success. We are also deeply grateful to all the lecturers at UMaT
+who have not only nurtured our academic growth but have also provided personal support
+throughout our time on campus and during this project. To our friends and family, who have
+been a constant source of emotional and physical support, we say God bless you!
+	\end{acknowledgements}
+	\pagebreak
+
+%----------------------------------------------------------------------------------------
+%  LIST OF CONTENTS/FIGURES/TABLES PAGES
+%-------------------------------------------------------------------------------
+\phantomsection
+\vspace*{20pt}
+\addcontentsline{toc}{chapter}{TABLE OF CONTENTS} % to have in ToC
+
+\renewcommand{\contentsname}{\hfill\large\bfseries TABLE OF CONTENTS\hfill} % Centered title
+% Adjust me lovely the space above the "Contents" and "Page" headers
+\vspace{-5ex} % Increase this value (e.g., -6ex) to move up, decrease (e.g., -10ex) to move down
+
+\textbf{Contents} \hspace{0.84\textwidth} \textbf{Page} 
+% \addtocontents{toc}{\vspace{0.2em}}
+% Adjust the space around the whole Table of Contents
+\vspace*{-4.5cm} % Increase this value (e.g., -3cm) to move up, decrease (e.g., -1cm) to move down
+
+% Adjust the indentation for section and subsection entries
+
+\setlength{\cftsecindent}{0pt}
+\setlength{\cftsubsecindent}{2.2em}
+\tableofcontents % Prints the main table of contents
+\pagebreak
+
+\newpage
+\makeatletter
+\titlecontents{figure}
+[0pt]
+{}
+{\MakeUppercase{Fig.~\thecontentslabel\quad Title Page}\quad}
+{}
+{\titlerule*[0.5pc]{.}\contentspage}
+
+\vspace{10pt}
+\chapter*{\large\bfseries\centering\vspace{15pt} LIST OF FIGURES}
+\addcontentsline{toc}{chapter}{LIST OF FIGURES} %to have in ToC
+\phantomsection
+\vspace{-4ex}
+\textbf{Figure} \hspace{0.4\textwidth} \textbf{Title} \hspace{0.4\textwidth} \textbf{Page}
+\vspace{-3ex}
+
+\contentsline{figure}{\numberline{2.1}Ghana maize harvested area 2010-2023}{7}{}
+\contentsline{figure}{\numberline{2.2}Maize leaf MSD visual symptoms}{8}{}
+\contentsline{figure}{\numberline{2.3}Architecture of  CNN for image classification }{11}{}
+\contentsline{figure}{\numberline{3.1} Hardware and Software architecture }{11}{}
+\contentsline{figure}{\numberline{3.2} Mobile Interface }{11}{}
+\contentsline{figure}{\numberline{4.1}Training and Validation curves}{11}{}
+\contentsline{figure}{\numberline{4.2} Confusion Matrix}{11}{}
+\contentsline{figure}{\numberline{4.3} Selected confidence threshold }{11}{}
+\contentsline{figure}{\numberline{4.4} Field validation }{11}{}
+\contentsline{figure}{\numberline{4.5} Mobile Application test }{11}{}
+
+
+\clearpage
+\makeatletter
+\titlecontents{figure}
+[0pt]
+{}
+{\MakeUppercase{Fig.~\thecontentslabel\quad Title Page}\quad}
+{}
+{\titlerule*[0.5pc]{.}\contentspage}
+
+\vspace{10pt}
+\chapter*{\large\bfseries\centering\vspace{15pt} LIST OF TABLES}
+\addcontentsline{toc}{chapter}{LIST OF TABLES} %to have in ToC
+\phantomsection
+\vspace{-2ex}
+\textbf{Table} \hspace{0.4\textwidth} \textbf{Title} \hspace{0.4\textwidth} \textbf{Page}
+\vspace{0.2cm}
+\@starttoc{lot}
+\makeatother
+\clearpage
+
+%-----------------------------------------------------------------------------
+%	ABBREVIATIONS
+%-----------------------------------------------------------------------------
+%-----------------------------------------------------------------------------
+%\chapter*{\large\centering\vspace{15pt}LIST OF ABBREVIATIONS}
+%\addcontentsline{toc}{chapter}{LIST OF ABBREVIATIONS}
+%\vspace{-4ex}
+%\vspace{2ex}
+
+%\textbf{Abbreviation} \hspace{0.235\textwidth} \textbf{Meaning} 
+%\begin{description}[style=nextline,leftmargin=4.5cm,labelwidth=4cm,font=\normalfont,itemsep=-1.5ex]
+
+  %\item[AEC]\hspace{0.1\textwidth} Automatic Exposure Control
+  %\item[AGC]\hspace{0.1\textwidth} Automatic Gain Control
+
+%\end{description}
+
+\chapter*{\large\centering\vspace{15pt}LIST OF ABBREVIATIONS}
+\addcontentsline{toc}{chapter}{LIST OF ABBREVIATIONS}
+\vspace{-4ex}
+\vspace{2ex}
+
+\textbf{Abbreviation} \hspace{0.235\textwidth} \textbf{Meaning} 
+\begin{description}[style=nextline,leftmargin=4.5cm,labelwidth=4cm,font=\normalfont,itemsep=-1.5ex]
+
+\item[MSD]\hspace{0.1\textwidth} Maize Streak Disease
+
+\item[MSV]\hspace{0.1\textwidth} Maize Streak Virus
+
+\item[CNN]\hspace{0.1\textwidth} Convolutional Neural Networks
+
+
+\item[MoFA]\hspace{0.1\textwidth} Ministry of Food and Agriculture
+
+\item[TFLite]\hspace{0.1\textwidth} TensorFlow Lite
+
+\item[GPIO]\hspace{0.1\textwidth} General Purpose Input/Output
+
+\item[LED]\hspace{0.1\textwidth} Light Emitting Diode
+
+\item[USB]\hspace{0.1\textwidth} Universal Serial Bus
+
+\item[GB]\hspace{0.1\textwidth} Gigabytes
+
+\item[MP]\hspace{0.1\textwidth} Megapixels
+
+\item[GHz]\hspace{0.1\textwidth} Gigahertz
+
+\item[CSV]\hspace{0.1\textwidth} Comma-Separated Values
+
+\item[JPEG]\hspace{0.1\textwidth} Joint Photographic Experts Group
+
+\item[FAO]\hspace{0.1\textwidth} Food and Agriculture Organization
+
+\item[VGG]\hspace{0.1\textwidth} Visual Geometry Group
+
+\item[IoT]\hspace{0.1\textwidth} Internet of Things
+ 
+
+\end{description}
+
+%	PHYSICAL CONSTANTS/OTHER DEFINITIONS
+%-------------------------------------------------------------------------------
+
+%\begin{constants}{lr@{${}={}$}l} % The list of physical constants is a three column table
+%
+%% The \SI{}{} command is provided by the siunitx package, see its documentation for instructions on how to use it
+%
+%Speed of Light & $c_{0}$ & \SI{2.99792458e8}{\meter\per\second} (exact)\\
+%%Constant Name & $Symbol$ & $Constant Value$ with units\\
+%
+%\end{constants}
+
+%-------------------------------------------------------------------------------
+%SYMBOLS
+%-------------------------------------------------------------------------------
+% --- Symbols list environment (thesis-ready) ---
+%==================== LIST OF SYMBOLS ===================\chapter*{LIST OF SYMBOLS}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+
+
+
+
+
+
+
+%\begin{symbols}{lll} % Include a list of Symbols (a three column table)
+%
+%$a$ & distance & \si{\meter} \\
+%$P$ & power & \si{\watt} (\si{\joule\per\second}) \\
+%Symbol & Name & Unit \\
+%
+%\addlinespace % Gap to separate the Roman symbols from the Greek
+%
+%$\omega$ & angular frequency & \si{\radian} \\
+%
+%\end{symbols}
+
+
+%-------------------------------------------------------------------------------
+%	THESIS CONTENT - CHAPTERS
+%-------------------------------------------------------------------------------
+\mainmatter % Begin numeric (1,2,3...) page numbering
+
+\pagestyle{thesis} % Return the page headers back to the "thesis" style
+
+% Include the chapters of the thesis as separate files from the Chapters folder
+% Uncomment the lines as you write the chapters
+
+\include{Chapters/Chapter1}
+\include{Chapters/Chapter2}
+\include{Chapters/Chapter3}
+\include{Chapters/Chapter4} 
+\include{Chapters/Chapter5} 
+
+
+%-------------------------------------------------------------------------------
+%	BIBLIOGRAPHY
+%-------------------------------------------------------------------------------
+%\nocite{*}
+\addtocontents{toc}{\vspace{0.8em}}
+\addcontentsline{toc}{chapter}{REFERENCES}
+\addtocontents{toc}{\vspace{0.4em}}
+\renewcommand{\bibname}{\large\vspace{15pt} References}
+\printbibliography
+%-------------------------------------------------------------------------------
+
+\end{document}  

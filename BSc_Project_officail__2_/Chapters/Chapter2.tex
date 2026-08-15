@@ -1,0 +1,255 @@
+% Chapter 2
+\addtocontents{toc}{\vspace{0.8em}}
+\chapter{LITERATURE REVIEW} % Main chapter title
+\addtocontents{toc}{\vspace{0.4em}}
+\label{Chapter 2} % For referencing the chapter elsewhere, use \ref{Chapter2} 
+
+\section{Introduction}
+In the chapter, we provide a detailed review of relevant existing body of knowledge that support the development of our Maize Streak Disease(MSD) detection system. By putting a number of the existing work together in a broader context, reviewing gives us a heads-up on ways to technically and practically carry out a localised, edge-based diagnostic solution.
+
+The review begins by establishing the strategic importance of maize (\textit{Zea mays }) as a primary staple crop, highlighting its pivotal role in Ghana’s national food security where it accounts for approximately 25\% of total caloric consumption (Boullouz \textit{et al.,} 2022).
+
+The review of various plant disease detection methodologies, contrasting traditional manual inspection with emerging digital tools such as Plantix and PlantVillage Nuru carried out, exposes crucial gaps in current systems, particularly their reliance on persistent internet connectivity and high-end hardware, which limits their practicality in rural Ghanaian farming Clusters. To address these gaps, this chapter reviews deep learning architectures, specifically focusing on lightweight Convolutional Neural Networks (CNNs) and quantization of models. The review explores edge computing leading to identifying the specific gap: the lack of an integrated, offline, and dedicated embedded system tailored for real-time field deployment in resource-constrained environments.
+
+
+
+\section{Global Importance of Maize Production}
+Maize (\textit{Zea mays}) is a cereal crop cultivated in more than 160 countries worldwide; making it one of the most widely grown staple crops worldwide (Zhou \textit{et al., }2023). Evidence decisively indicates that maize plays an essential role in food security across both developed and developing nations, serving as a primary source of calories for human consumption, livestock feed, and industrial raw material (Shiferaw \textit{et al.}, 2011). Maize is cultivated on approximately 197 million acres worldwide, yielding over 1.1 billion tonnes annually (Erenstein \textit{et al.,} 2022). Ghana alone is projected to produce approximately two million metric tonnes of maize annually, with cultivation primarily concentrated in the forest-savannah transition zone of the Brong Ahafo, Ashanti, and Northern regions. Smallholder farmers, typically managing plots of less than two hectares, account for over 80\% of total maize production in Ghana, underscoring the crop’s central role in rural household income and food security (Ba, 2017). Despite its substantial global significance, maize production confronts numerous challenges, including climate variability, soil degradation, input costs, and the persistent threat of crop diseases (Godwin and Johnson, 2025). Among the biotic constraints affecting maize in Sub-Saharan Africa, Maize Streak Disease
+(MSD) has been identified as one of the most economically damaging, with studies indicating yield losses of between 70\% and 100\% when infection occurs at early growth stages (Martin and Shepherd, 2009; Charles \textit{et al.}, 2019). As the global population continues to rise and demand for maize is projected to increase significantly, addressing these production constraints through innovative and accessible technological solutions may prove increasingly critical to sustaining maize’s role in regional food security (Mushayi\textit{ et al.,} 2025).
+
+It has been estimated that maize contributes approximately 50\% of the total caloric intake of rural households in the main producing
+regions of Ghana, highlighting its irreplaceable role in dietary sustenance (Martey \textit{et al,} 2025). Harvested area of maize in Ghana has fluctuated over the years, dropping to a low of 880.25 thousand hectares in 2015 before recovering to 1,300 thousand hectares in 2023 (See Figure 2.1). 
+Women and
+children in small farmer households are affected
+by failure of maize crops, as reduced food stocks and income in households can lead to reduced
+dietary diversity and increased vulnerability to malnutrition (Mugisho \textit{et al,} 2024). 
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.99\textwidth]{Figures/maizestats.png}
+%https://www.statista.com/statistics/1610734/annual-harvested-area-of-maize-in-ghana/?srsltid=AfmBOop6IfQjFCgmpYTGa9Zgfv-4CXlknMS_tNxc5IqZ1oV6y40M2bra
+\caption{{Ghana maize harvested area 2010–2023 (Source:(FAO, 2025)}}
+\label{fig:MaizeHarvest}
+\end{figure}
+
+\subsection{Disease as a Threat to Maize Food Security}
+
+
+
+Smallholder farmers refer to those cultivating less than two hectares
+ of land, account for over 80\% of total maize production in Ghana (Asante\textit{ et al.}, 2024). 
+ These farmers operate with limited access to inputs, credit and agricultural 
+ support services, making them particularly vulnerable to yield losses caused by 
+ crop diseases. The Ministry of Food and Agriculture (MoFA) has consistently 
+ identified disease management as one of the most critical challenges facing 
+ smallholder maize producers in Ghana (Blankson \textit{et al.,} 2018).
+
+
+\section{Maize Streak Disease}
+The Maize Streak Virus (MSV), a pathogen that belongs to the genus \textit{Mastrevirus} within the family \textit{Geminiviridae} (Emeraghi \textit{et al.}, 2021), causes maize Streak Disease (MSD).
+
+\subsection{Biology and Transmission}
+The disease is transmitted exclusively by leafhoppers of the genus Cicadulina, with Cicadulina mbila identified as the primary vector responsible for MSD outbreaks across Sub-Saharan Africa (Mushayi \textit{et al.}, 2025). The leafhopper acquires the virus by feeding on an infected plant and subsequently transmits it to healthy maize plants, with the virus replicating within both the insect vector and the host plant (Shiferaw \textit{et al.}, 2011). The leafhopper vector flourishes under warm and arid conditions, exhibiting heightened prevalence during drought stress episodes that concurrently undermine the maize plant's inherent defensive mechanisms (Erenstein\textit{ et al., }2022). The virus spreads systemically through the plant’s vascular tissue following inoculation, disrupting normal cellular function and chlorophyll production throughout the plant.
+\subsection{Symptoms and Disease Progression}
+
+The most noticeable sign of MSD is the sight of thin, cracked or persistent yellow lines running alongside the leaf veins caused by the disruption of chlorophyll production in the diseased tissue (Erenstein\textit{ et al.}, 2022).  In the early stages of the infection, the streaks might stick to the younger leaves and can be subtle, making it difficult to detect without some previous knowledge. As the disease progresses, the streaking becomes significantly more pronounced and spreads out, hitting the whole plant canopy and significantly impairing the plant’s photosynthetic capacity (Karavina, 2014).
+
+In severe cases, infected plants exhibit stunted growth, poor ear development, and premature senescence. The visual similarity between early MSD symptoms and certain nutrient deficiencies particularly nitrogen and zinc deficiency presents an additional challenge for accurate field diagnosis by non-specialist farmers (Aliyu \textit{et al}., 2021). Figure 2.2 shows a healthy maize leaf and MSD affected maize leaf.
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{Figures/diseased.png}
+\caption{Maize leaf MSD visual symptoms (Source: Akogo \textit{et al, }2022}
+\label{fig:msd_symptoms}
+\end{figure}
+
+
+\subsection{Manual Visual Inspection}
+The primary technique used by smallholder farmers in Ghana for detecting plant diseases continues to be manual visual inspection. Farmers identify disease symptoms drawing on personal knowledge and discussions with fellow farmers, while agricultural extension agents provide more structured diagnostic assessments during farm visits. However, this approach is inherently subjective and strongly dependent on the observer’s proficiency (Tummala, 2023). Access to agricultural extension services in rural Ghana remains severely limited. According to the Ministry of Food and Agriculture (MoFA), the current extension officer-to-farmer ratio greatly exceeds recommended standards, meaning that most smallholder farmers obtain only sporadic or no professional assistance for disease diagnosis. This systemic shortfall highlights the critical demand for user-friendly, automated diagnostic solutions (Mohanty \textit{et al,} 2016)
+
+\subsection{Digital and AI-Based Detection Tools}
+The emergence of artificial intelligence-enabled smartphone applications has opened new avenues for accessible plant disease diagnosis. PlantVillage Nuru, a mobile app optimised for offline operation and designed for smallholder farmers in Sub-Saharan Africa, employs on-device deep learning algorithms to detect diseases in cassava and maize crops. Plantix, a popular alternative, utilises cloud-based processing to identify over 400 diseases and pests from leaf images across diverse crop species (Nwaza \textit{et al, }2023).
+
+Nevertheless, these tools are predominantly software-centric, lacking integrated imaging hardware and relying exclusively on farmers’ personal smartphone cameras. Cloud-dependent applications prove unreliable in areas with poor internet connectivity. Moreover, few systems have undergone evaluation tailored to Ghana’s agricultural settings or the specific visual symptoms of maize streak disease in West African maize varieties (Nyakuri \textit{et al.,} 2025).
+
+While these tools demonstrate the viability of AI-powered disease detection in agricultural contexts, they share several limitations relevant to this project. Most existing applications are purely software-based and do not integrate dedicated image acquisition hardware, relying entirely on the farmer’s personal smartphone camera. Cloud-dependent tools are rendered non-functional in areas without reliable internet connectivity. Furthermore, few existing systems are specifically evaluated for Ghanaian farming conditions or the particular visual presentation of MSD in West African maize varieties. Table 2.1 shows a comparison of existing digital plant disease detection tools (Mrisho \textit{et al.,} 2020).
+
+
+\begin{table}[h]
+\centering
+\caption{Comparison of existing digital plant disease detection tools}
+\label{tab:tool_comparison}
+\begin{tabular}{|l|p{2.5cm}|p{2cm}|p{2.5cm}|p{2.5cm}|}
+\hline
+\textbf{Tool} & \textbf{Approach} & \textbf{Connectivity} & \textbf{Hardware} & \textbf{Limitations} \\
+\hline
+Plantix & Cloud-based CNN & Required & Smartphone & Internet dependent \\
+\hline
+PlantVillage Nuru & On-device ML & Not required & Smartphone & Smartphone dependent \\
+\hline
+CGIAR Tools & Cloud CNN & Required & Smartphone & Internet dependent \\
+\hline
+Proposed System & On-device CNN & Not required & Raspberry pi + Smartphone & Prototype stage \\
+\hline
+\end{tabular}
+\end{table}
+  
+  
+
+
+
+\section{Deep Learning for Plant Disease Classification}
+
+\subsection{Convolutional Neural Networks}
+Convolutional Neural Networks (CNNs) have become the dominant architecture for image-based plant disease classification. Unlike traditional machine learning approaches that require manual feature engineering, CNNs learn hierarchical spatial features directly from raw image data through successive convolutional, activation and pooling layers (Devarajan \textit{et al.}, 2026). The general architecture of a CNN, illustrated in Figure 2.3, consists of convolutional layers for feature extraction, pooling layers for dimensionality reduction, and fully connected layers for final classification. This property makes them particularly well-suited to the texture, colour and pattern characteristics that differentiate healthy from diseased plant tissue. 
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.9\textwidth]{Figures/CNN.png}
+\caption{Architecture of CNN for image classification (Source: (Rezende \textit{et al.}, 2019))}
+\label{fig:cnn_arch}
+\end{figure}
+
+\subsection{Lightweight CNN Architectures}
+CNN architectures such as VGG-16 and ResNet-50 achieve high classification accuracy, their substantial parameter counts and computational demands make them unsuitable for deployment on low-power or mobile hardware. In response, several lightweight architectures have been developed that achieve competitive accuracy with significantly reduced computational requirements.
+
+MobileNetV3Small represents the third generation of the MobileNet family and is widely regarded as one of the most efficient lightweight CNN architectures for mobile and edge deployment. It incorporates depthwise separable convolutions, hard swish activation, squeeze-and-excitation modules, and a neural architecture search guided design process that optimises the network for both accuracy and latency simultaneously (Bouraya and Belangour, 2024). MobileNetV3 is available in two variants; Large and Small  allowing deployment across a range of hardware constraints. Studies applying MobileNetV3 to plant disease classification tasks have reported accuracies consistently above 90\%, suggesting its suitability for the detection task addressed in this project.
+
+\subsection{The KaraAgro AI Maize Dataset}
+The KaraAgro AI Maize dataset is an openly accessible maize leaf image dataset developed specifically for researchers and the machine learning community within Sub-Saharan Africa. The dataset is notable for being one of the few publicly available datasets of maize disease collected within an African agricultural context, making it particularly relevant to studies aiming to detect disease in Ghana and West Africa's agricultural environments. The KaraAgro AI Maize dataset appears to better reflect the varied lighting, background and leaf orientation conditions encountered during real field use, suggesting it may support improved model generalisation in practical deployment scenarios (Akogo \textit{et al,} 2022).
+
+\section{Edge Computing and Raspberry-Pi Based Smart Systems}
+
+
+Edge computing refers to the paradigm of processing data locally at or near the point of collection rather than transmitting raw data to centralised cloud servers for analysis. In agricultural applications, edge computing offers significant advantages including reduced latency, lower bandwidth consumption and continued operation in environments with limited or no internet connectivity (Gong \textit{et al.,} 2025) and the raspberry pi model 4 is best in this case. These properties are particularly relevant in rural Ghanaian farming contexts, where network infrastructure is unreliable and data costs represent a significant burden for smallholder farmers.
+
+
+
+
+\section{Mobile Application Development for Agriculture}
+Mobile applications have emerged as a promising channel for delivering agricultural decision-support tools to smallholder farmers, particularly across Sub-Saharan Africa where smartphone penetration has grown substantially in recent years. Android-based applications are especially relevant in this context, given the dominance of affordable Android devices in low- and middle-income markets where iPhone ownership remains relatively low.
+
+\section{Review of Related Literature}
+
+Tables 2.3 summarise the key studies reviewed in this chapter, highlighting their objectives, methods, datasets, and limitations.
+
+\begin{landscape}
+    \thispagestyle{empty} % No page number on first page
+
+    % Manual page number on the right (portrait bottom-right)
+    \begin{tikzpicture}[remember picture, overlay]
+        \node at ([xshift=10cm,yshift=1.5cm]current page.south east) {\thepage};
+    \end{tikzpicture}
+
+    \renewcommand{\arraystretch}{1.6}
+    \setlength{\LTpre}{0pt}
+    \setlength{\LTpost}{0pt}
+    \vspace*{-1.5cm}
+
+    \centering
+
+    \hspace*{2cm}
+    \begin{longtable}{|p{5cm}|p{5cm}|p{6.5cm}|p{6.5cm}|}
+        \caption{Review of Related Literature}
+        \label{tab:related_works} \\
+        \hline
+        \textbf{Author \& Year} & \textbf{Objective} & \textbf{Method} & \textbf{Dataset \& Limitations} \\
+        \hline
+        \endfirsthead
+
+        \hline
+        \textbf{Author \& Year} & \textbf{Objective} & \textbf{Method} & \textbf{Dataset \& Limitations} \\
+        \hline
+        \endhead
+
+        \hline
+        \endfoot
+
+        \hline
+        \endlastfoot
+
+        Mohanty et al. (2016) &
+        Classify 26 plant diseases across 14 crop species using leaf images &
+        CNN (AlexNet, GoogLeNet) &
+        PlantVillage (54,306 images). Controlled lab conditions only; poor generalisation to real-world field environments \\
+        \hline
+
+        Howard et al. (2017) &
+        Design a lightweight CNN architecture suitable for mobile and embedded vision applications &
+        MobileNet (depthwise separable convolutions) &
+        ImageNet. Not domain-specific; requires significant fine-tuning for agricultural disease tasks \\
+        \hline
+
+        Ramcharan et al. (2019) &
+        Detect cassava brown streak and mosaic disease from smartphone photographs &
+        Transfer learning (Inception v3) &
+        Custom cassava dataset (2,756 images). Requires internet connectivity; not suitable for offline rural deployment  \\
+        \hline
+
+        Atila et al. (2021) &
+        Benchmark EfficientNet variants for multi-class plant disease classification &
+        EfficientNet (B0--B7) &
+        PlantVillage. No edge or mobile deployment explored; resource constraints not considered \\
+        \hline
+
+        Ferentinos (2018) &
+        Evaluate deep CNN architectures for plant disease detection across multiple crop species &
+        AlexNet, VGG, Inception &
+        PlantVillage (87,848 images). Dataset lacks background variation; laboratory-captured images only \\
+        \hline
+
+        Tan \& Le (2019) &
+        Introduce a scalable and computationally efficient CNN using neural architecture search &
+        EfficientNet &
+        ImageNet. General-purpose model; not adapted for low-resource agricultural deployment \\
+        \hline
+
+        Kamilaris \& Prenafeta-Bold\'{u} (2018) &
+        Survey deep learning applications across 40 agriculture studies &
+        CNN (various architectures) &
+        Multiple datasets. Survey only; no novel model; limited field data \\
+        \hline
+
+        Lu et al. (2017) &
+        Identify rice diseases using convolutional neural networks from field-acquired images &
+        CNN &
+        Custom rice dataset. Limited to rice; high variation in field image quality \\
+        \hline
+
+        Fuentes et al. (2017) &
+        Detect tomato diseases and pests under real field conditions &
+        Faster R-CNN, R-FCN, SSD &
+        Custom dataset. High computational cost; unsuitable for low-power devices \\
+        \hline
+
+        Sandler et al. (2018) &
+        Propose MobileNetV2 for efficient on-device visual recognition &
+        MobileNetV2 &
+        ImageNet, COCO. Not agriculture-specific; requires fine-tuning \\
+        \hline
+
+        Hughes \& Salath\'{e} (2015) &
+        Introduce the PlantVillage dataset for plant disease diagnosis &
+        Crowdsourced dataset &
+        PlantVillage (54,306 images). Uniform backgrounds; lacks real-world diversity \\
+        \hline
+
+        Sibiya \& Sumbwanyambe (2019) &
+        Develop a smartphone-based maize disease classifier for African farmers &
+        CNN (VGG-16) &
+        PlantVillage + custom images. Requires internet; unsuitable for offline use \\
+        \hline
+
+
+        Proposed System &
+        Detect Maize Streak Disease (MSD) for rural Ghanaian farmers offline &
+        Lightweight CNN (MobileNet3-based) &
+        KaraAgro dataset. Prototype stage; single disease; limited field validation \\
+        \hline
+
+    \end{longtable}
+\end{landscape}
+\clearpage
+
+\section{Chapter Summary}
+This chapter establishes the theoretical and contextual foundations for the proposed Maize Streak Disease (MSD) detection system. As a cornerstone of food security and rural livelihoods in Ghana, maize faces significant threats from MSD capable of inducing 100\% yield loss during early growth stages. Analysis of existing diagnostic methods, ranging from manual visual inspection to digital solutions like Plantix and PlantVillage Nuru, reveals systemic limitations, including internet dependency, reliance on personal smartphones, and a lack of localized validation within Ghanaian agricultural environments.

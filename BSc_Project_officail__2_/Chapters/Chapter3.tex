@@ -1,0 +1,424 @@
+% Chapter 1
+\addtocontents{toc}{\vspace{0.8em}}
+\chapter{SYSTEM DESIGN AND METHODOLOGY} % Main chapter title
+\addtocontents{toc}{\vspace{0.4em}}
+\label{Chapter3} % For referencing the chapter elsewhere, use \ref{Chapter1} 
+
+\section{Introduction}
+
+This chapter describes the development methodology adopted for the proposed Maize Streak Disease (MSD) detection system. The system comprises two standalone tools: a mobile application that uses the smartphone's built-in camera to capture and classify maize leaf images entirely on-device, and a raspberrry pi model 4 with a raspberry  pi camera edge device that operates independently in the field, performing on-board classification and providing immediate visual feedback through indicator LEDs. Both tools are capable of operating without internet connectivity and diagnosis records are stored locally and on the cloud for the mobile up once internet connection is available.
+\section{System Overview}
+
+The proposed system addresses the need for accessible, offline-capable MSD detection tools suitable for deployment in rural Ghanaian farming environments where internet connectivity remains unreliable. The system offers two distinct field tools that serve different use cases and user contexts.
+
+The first tool is a mobile application that allows a farmer to point their smartphone camera at a maize leaf, capture an image and receive an instant diagnosis, either \textit{Healthy} or \textit{MSD Detected}, all without any internet connection. When a plant is detection to be infection, users can have a conversion with an inbuilt chat bot as to what steps to take and when there is internet connectivity available, it gives you a video guidance as to what to do. The MobileNetV3-based TensorFlow Lite model runs entirely on the device. When internet connectivity is available, the application syncs its diagnosis records and images to the cloud backend.
+
+The second tool is a standalone Raspberry pi edge device that operates without a smartphone. A farmer positions the device over a maize leaf and triggers image capture. The device runs a custom lightweight CNN model on-board to classify the leaf and immediately signals the result through three indicator LEDs: a green LED for a healthy crop and a red LED for a diseased one and a yellow LED that serves for both uncertain and when the device is ready for capture. The record is saved locally on an SD card.
+This dual-tool architecture was a deliberate design decision. Farmers with smartphones benefit from the richer interface of the mobile application, while the raspberry pi device provides an even simpler, lower-cost option for contexts where smartphones are unavailable or impractical.Figure 3.1 shows the high-level architecture of the complete system, both the hardware and software system architecture.
+
+
+\begin{frame}{Hardware System Architecture}
+\begin{figure}[h]
+  \centering
+  \centering
+  \resizebox{\textwidth}{!}{%
+    \begin{tikzpicture}[
+        >=stealth, font=\sffamily\bfseries,
+        blk/.style={draw=gray!70,fill=gray!5,rounded corners=3pt,line width=0.9pt,
+                    inner sep=7pt,minimum width=3.6cm,minimum height=1.15cm,
+                    align=center,font=\sffamily\small\bfseries},
+        inblk/.style={blk,draw=msdblue!80,fill=msdblue!10},
+        pwrblk/.style={blk,draw=msdamber!90,fill=msdamber!12},
+        cpublk/.style={draw=white,fill=umatgreen!75,rounded corners=3pt,line width=0.9pt,
+                       inner sep=6pt,minimum width=4.2cm,minimum height=1.0cm,
+                       align=center,font=\sffamily\small\bfseries,text=white},
+        outblk/.style={blk,minimum width=2.9cm,minimum height=0.95cm},
+        stoblk/.style={blk,draw=gray!80,fill=gray!10},
+        lbl/.style={font=\sffamily\scriptsize\bfseries,text=black!80},
+        sig/.style={->,line width=1.2pt,draw=gray!75},
+        pwr/.style={->,line width=1.2pt,draw=msdamber!90,dashed},
+      ]
+
+      % ---------- POWER SUBSYSTEM ----------
+      \node[font=\sffamily\normalsize\bfseries,text=msdamber!80!black]
+        at (0,1.1) {Power Subsystem};
+      \node[pwrblk] (psu) at (0,0)
+        {5\,V / 3\,A USB-C\\supply or power bank};
+
+      % ---------- INPUT SUBSYSTEM ----------
+      \node[font=\sffamily\normalsize\bfseries,text=msdblue]
+        at (0,-2.4) {Input Subsystem};
+      \node[inblk] (cam) at (0,-3.8)
+        {Camera Module 3\\Sony IMX708, 11.9\,MP\\autofocus};
+      \node[inblk,fill=msdblue!5] (leaf) at (0,-6.0)
+        {Maize leaf\\(subject)};
+      \draw[sig] (leaf) -- node[right,lbl]{optical} (cam);
+
+      % ---------- PROCESSING UNIT ----------
+      \draw[draw=umatgreen!75,dashed,rounded corners=6pt,line width=1.6pt]
+        (3.4,1.4) rectangle (9.5,-6.8);
+      \node[font=\sffamily\normalsize\bfseries,text=umatgreen]
+        at (6.45,1.0) {Processing Unit - Raspberry Pi};
+
+      \node[cpublk] (cpu) at (6.4,0.05)
+        {\textbf{BCM2711 SoC}\\quad-core Cortex-A72 @ 1.5\,GHz};
+      \node[cpublk,fill=umatgreen!60] (ram) at (6.4,-1.35)
+        {\textbf{LPDDR4 SDRAM}\\8\,GB};
+      \node[cpublk,fill=umatgreen!60] (sd) at (6.4,-2.75)
+        {\textbf{microSD, 64\,GB}\\Raspberry Pi OS + TFLite model};
+      \node[cpublk,fill=umatgreen!85] (gpio) at (6.4,-4.25)
+        {\textbf{40-pin GPIO header}\\3.3\,V logic, 16\,mA per pin};
+      \node[cpublk,fill=umatgreen!60] (csi) at (6.4,-5.95)
+        {\textbf{CSI-2 interface}\\2-lane MIPI};
+
+      \draw[sig,draw=umatgreen!70] (cpu) -- (ram);
+      \draw[sig,draw=umatgreen!70] (ram) -- (sd);
+      \draw[sig,draw=umatgreen!70] (sd) -- (gpio);
+
+      % power and camera links into the Pi
+      \draw[pwr] (psu.east) -- node[above,lbl,pos=0.45]{5\,V DC} (3.4,0.05);
+      \draw[sig] (cam.east) -| node[below,lbl,pos=0.25]{CSI-2 ribbon} (2.9,-5.95)
+                 -- (csi.west);
+
+      % ---------- OUTPUT SUBSYSTEM ----------
+      \node[font=\sffamily\normalsize\bfseries]
+        at (13.6,1.0) {Output Subsystem};
+
+      \node[outblk,draw=umatgreen!80,fill=umatgreen!12] (led1) at (13.6,-0.2)
+        {\textbf{Green LED}\\healthy};
+      \node[outblk,draw=msdred!80,fill=msdred!10] (led2) at (13.6,-1.65)
+        {\textbf{Red LED}\\diseased};
+      \node[outblk,draw=msdamber!90,fill=msdamber!12] (led3) at (13.6,-3.1)
+        {\textbf{Yellow LED}\\uncertain/ready};
+      \node[outblk,draw=gray!80,fill=gray!12] (buz) at (13.6,-4.55)
+        {\textbf{Active buzzer}\\audible result};
+
+      % series resistors
+      \node[draw=gray!70,fill=white,line width=0.8pt,inner sep=3pt,
+            font=\sffamily\scriptsize\bfseries] (r1) at (11.2,-0.2)  {220\,$\Omega$};
+      \node[draw=gray!70,fill=white,line width=0.8pt,inner sep=3pt,
+            font=\sffamily\scriptsize\bfseries] (r2) at (11.2,-1.65) {220\,$\Omega$};
+      \node[draw=gray!70,fill=white,line width=0.8pt,inner sep=3pt,
+            font=\sffamily\scriptsize\bfseries] (r3) at (11.2,-3.1)  {220\,$\Omega$};
+
+      \draw[sig] (gpio.east) -- (10.0,-4.25) |- node[above,lbl,pos=0.78]{GPIO 17} (r1.west);
+      \draw[sig] (r1) -- (led1);
+      \draw[sig] (gpio.east) -- (10.0,-4.25) |- node[above,lbl,pos=0.75]{GPIO 27} (r2.west);
+      \draw[sig] (r2) -- (led2);
+      \draw[sig] (gpio.east) -- (10.0,-4.25) |- node[above,lbl,pos=0.70]{GPIO 22} (r3.west);
+      \draw[sig] (r3) -- (led3);
+      \draw[sig] (gpio.east) -- (10.0,-4.25) |- node[above,lbl,pos=0.62]{GPIO 26} (buz.west);
+
+      % ---------- STORAGE SUBSYSTEM ----------
+      \node[font=\sffamily\normalsize\bfseries]
+        at (13.6,-5.8) {Storage Subsystem};
+      \node[stoblk] (log) at (13.6,-7.0)
+        {\texttt{scan\_log.csv}\\+ captured JPEG images};
+      \draw[sig] (sd.east) -- (9.6,-2.75) -- (9.6,-7.0) -- (log.west);
+
+      % ---------- LEGEND ----------
+      \draw[gray!60,dashed,line width=1pt] (-2.0,-7.9) -- (15.4,-7.9);
+      \draw[sig] (-1.8,-8.6) -- (-0.6,-8.6);
+      \node[lbl,anchor=west] at (-0.4,-8.6) {signal / data path};
+      \draw[pwr] (4.2,-8.6) -- (5.4,-8.6);
+      \node[lbl,anchor=west] at (5.6,-8.6) {power path};
+      \node[lbl,anchor=west] at (9.0,-8.6)
+        {All processing on-device --- no network used};
+    \end{tikzpicture}
+  }%
+\end{figure}
+\end{frame}
+
+
+\begin{frame}{ Software System Architecture(MaizeGuard)}
+\begin{figure}[H]
+  \centering
+ \resizebox{\textwidth}{!}{%
+    \begin{tikzpicture}[
+        >=stealth, font=\sffamily\bfseries,
+        band/.style={draw=msdblue!55,fill=msdblue!5,rounded corners=5pt,
+                     line width=1.6pt,minimum width=4.0cm,minimum height=7.6cm},
+        mod/.style={draw=gray!65,fill=white,rounded corners=3pt,inner sep=5pt,
+                    line width=1.0pt,minimum width=3.4cm,minimum height=1.15cm,
+                    align=center,font=\sffamily\small\bfseries},
+        modb/.style={mod,draw=msdblue!80,fill=msdblue!12},
+        modg/.style={mod,draw=umatgreen!80,fill=umatgreen!14},
+        kb/.style={mod,minimum width=3.4cm,minimum height=0.72cm},
+        lname/.style={font=\sffamily\normalsize\bfseries,text=msdblue,align=center},
+        lbl/.style={font=\sffamily\footnotesize\bfseries,text=black!80},
+        flow/.style={->,line width=1.4pt,draw=msdblue!85},
+        ret/.style={->,line width=1.4pt,draw=umatgreen!85,dashed},
+      ]
+
+      % ---------------- BAND 1 : PRESENTATION ----------------
+      \node[band] (B1) at (2.3,-3.4) {};
+      \node[lname] at (2.3,0.85) {1. Presentation Layer\\[-1pt]
+        {\scriptsize\mdseries Mobile Phone}};
+      \node[modb] (det) at (2.3,-1.4) {\textbf{Detect view}\\upload / camera};
+      \node[modb] (res) at (2.3,-3.4) {\textbf{Result view}\\label + confidence};
+      \node[modb] (adv) at (2.3,-5.4) {\textbf{Treatment guide}\\(chatbot + videos) };
+
+      % ---------------- BAND 2 : APPLICATION ----------------
+      \node[band] (B2) at (6.9,-3.4) {};
+      \node[lname] at (6.9,0.85) {2. Application Logic\\[-1pt]
+        {\scriptsize\mdseries Next.js / React}};
+      \node[mod] (upl) at (6.9,-1.4) {\textbf{Image handler}\\JPG / PNG check};
+      \node[mod] (pre) at (6.9,-3.4) {\textbf{Preprocessing}\\resize $224\times224$};
+      \node[mod] (rtr) at (6.9,-5.4) {\textbf{Result router}\\class $\rightarrow$ advice};
+
+      % ---------------- BAND 3 : INFERENCE ----------------
+      \node[band] (B3) at (11.5,-3.4) {};
+      \node[lname] at (11.5,0.85) {3. Inference Layer\\[-1pt]
+        {\scriptsize\mdseries TensorFlow Lite/ FastAP}};
+      \node[modg] (mdl) at (11.5,-1.7) {\textbf{MobileNetV3Small}};
+      \node[mod]  (sfm) at (11.5,-3.5) {\textbf{Softmax}\\class probabilities};
+      \node[mod]  (prd) at (11.5,-5.4) {\textbf{Prediction}\\label + confidence};
+
+      % ---------------- BAND 4 : KNOWLEDGE BASE ----------------
+      \node[band] (B4) at (16.1,-3.4) {};
+      \node[lname] at (16.1,0.85) {4. Knowledge Base\\[-1pt]
+        {\scriptsize\mdseries Per-disease guidance}};
+     \node[kb,draw=msdred!80,fill=msdred!10] (k3) at (16.1,-1.90) {\textbf{MSV}};
+      \node[kb,draw=umatgreen!80,fill=umatgreen!12] (k6) at (16.1,-3.60) {Healthy};
+      \node[lbl,align=center] at (16.1,-5.60)
+        {symptoms $\cdot$ treatment\\prevention $\cdot$ severity};
+
+      % ---------------- FLOW ----------------
+      \draw[flow] (det) -- node[above,lbl]{image} (upl);
+      \draw[flow] (upl) -- node[right,lbl]{bytes} (pre);
+      \draw[flow] (pre.east) -- ++(0.6,0) |- node[above,lbl,pos=0.72]{tensor} (mdl.west);
+      \draw[flow] (mdl) -- (sfm);
+      \draw[flow] (sfm) -- (prd);
+      \draw[flow] (prd.west) -- node[above,lbl]{result} (rtr.east);
+
+      % knowledge-base lookup, routed clear of every band interior
+      \draw[flow] (rtr.east) -- (9.2,-5.4) -- (9.2,-7.6)
+                  -- node[above,lbl,pos=0.55]{lookup} (13.9,-7.6)
+                  -- (13.9,-2.90) -- (k3.west);
+
+      \draw[ret]  (rtr) -- node[right,lbl]{render} (res);
+      \draw[ret]  (rtr.south) -- ++(0,-0.65) -| node[below,lbl,pos=0.25]{advice} (adv.south);
+
+      % ---------------- NOTES ----------------
+      \draw[gray!60,dashed,line width=1.1pt] (0.0,-8.2) -- (18.2,-8.2);
+    
+    \end{tikzpicture}
+  }%
+\caption{Hardware and Software architecture }
+\end{figure}
+\end{frame}
+
+
+
+
+
+\section{Tools and Technologies}
+
+\subsection{Hardware Tools}
+
+Table~\ref{tab:hardware} lists the physical components used in building and testing the system.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Hardware components used in system development}
+\label{tab:hardware}
+\begin{tabularx}{\textwidth}{|l|l|X|}
+\hline
+\textbf{Component} & \textbf{Specification} & \textbf{Role} \\
+\hline
+Raspberry Pi 4 Model B & BCM2711 quad-core, 1.5 GHz & Image capture control and on-device inference \\
+\hline
+Camera Module 3 & Sony IMX708, 11.9 MP & Maize leaf image acquisition \\
+\hline
+Indicator LEDs, Resistor & 3 $\times$ 5 mm, 220 $\Omega$ & Healthy, diseased and uncertain results \\
+\hline
+Active Buzzer & 5 V piezo module & Audible result indication \\
+\hline
+microSD Card & 64 GB, Class 10 & Operating system, model and scan log \\
+\hline
+Power Supply & 5 V, 3 A USB-C & Portable field power \\
+\hline
+Android Smartphone & Android 8.0+, ARM processor & MaizeGuard mobile application \\
+\hline
+Breadboard and Jumper Wires & Standard & Circuit prototyping \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Software Tools}
+
+Table~\ref{tab:software} summarises the software frameworks and tools used across model development, hardware programming, and mobile application development.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Software tools and frameworks used in system development}
+\label{tab:software}
+\begin{tabular}{|l|l|p{6.5cm}|}
+\hline
+\textbf{Tool / Framework} & \textbf{Version} & \textbf{Purpose} \\
+\hline
+Python & 3.13 & Model training and device control \\
+\hline
+TensorFlow / Keras & 2.x & CNN development and training \\
+\hline
+TensorFlow Lite & 2.x & Model quantisation and on-device inference \\
+\hline
+Google Colab &  & GPU-accelerated cloud training environment \\
+\hline
+Raspberry Pi OS & Debian 13 & Device operating system \\
+\hline
+Picamera2 & 0.3.x & Camera control and frame acquisition \\
+\hline
+OpenCV & 4.10 & Image preprocessing and leaf detection \\
+\hline
+gpiozero & 2.x & LED and buzzer control \\
+\hline
+Next.js &  & MaizeGuard mobile application \\
+\hline
+FastAPI &  & Application inference backend \\
+\hline
+Ghana NLP API &  & Translation, speech recognition and synthesis \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Dataset Preparation}
+
+\subsection{Dataset Description}
+The KaraAgro AI Maize dataset served as the primary source of labelled training data
+for this project. The dataset is openly accessible and was developed specifically for the
+machine learning community within Sub-Saharan Africa, making it particularly relevant to
+the Ghanaian agricultural context addressed in this study
+
+\begin{table}[H]
+\centering
+\caption{Dataset split and class distribution}
+\label{tab:dataset}
+\begin{tabular}{|l|c|c|c|}
+\hline
+\textbf{Class} & \textbf{Training} & \textbf{Validation} & \textbf{Test} \\
+\hline
+Maize Healthy & 2151 & 461 & 462 \\
+\hline
+Maize Streak & 2152 & 461 & 460 \\
+\hline
+\textbf{Total} & 4303 & 922 & 922 \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Data Preprocessing}
+
+All images were resized to match the input dimensions required by each respective model. Images were resized to 224\texttimes{}224 pixels as required by MobileNetV3. For normalization, mobilenetv3 initialised with imagenet weights expects the input scaled to [-1,1]. A mismatch between the normalisation done during taining and at inference produces a no error condition which slightly lowers accuracy and becomes a difficulty when a model is transferred from a training environment to a deployment target. To eliminate this, normalisation was implemented as a rescaling layer within the model graph rather than as an external preprocessing step which then permits the model accept raw 8-bit RGB values in the rangep[0,255] and performs convertion internally.
+
+\subsection{Data Augmentation}
+
+A set of augmentation transformations was applied to the training data to improve 
+model robustness. These transformations included random horizontal and vertical 
+flipping, rotation of up to $\pm$15 degrees, small adjustments to brightness and 
+contrast, and random zooming. The dataset was partitioned into training, 
+validation and test sets as summarised in Table~\ref{tab:dataset}, comprising 
+training images, validation images and  test images, with equal 
+class distribution maintained across all splits. It is suggested that such 
+augmentation techniques expose the model to a wider range of visual conditions 
+during training, potentially improving its ability to generalise to the kinds of 
+variation including changing light, uneven distances and leaf orientation 
+commonly encountered in real-world field use.
+
+
+\section{CNN Model Development }
+
+\subsection{Architecture Selection}
+
+MobileNetV3Small was selected as the base architecture for the classification model. As established in the literature review, it delivers competitive accuracy on plant disease classification tasks while remaining small and fast enough to run efficiently on a smartphone. 
+
+\subsection{Transfer Learning Approach}
+A two-phase transfer learning strategy was adopted, leveraging feature representations pre-learned on ImageNet. Training a CNN of this depth from random initialisation would require a dataset substantially larger than the one available; transfer learning permits the available data to be used effectively by requiring the network to learn only the task-specific discrimination rather than generic visual primitives.
+The MobileNetV3Small base was loaded with ImageNet weights and its convolutional layers frozen. A new classification head was appended, comprising a global average pooling layer, a batch normalisation layer, a dense layer of 128 units with ReLU activation, a dropout layer at rate 0.3 and a final dense layer with softmax activation over the two output classes.
+A softmax output over two classes was used in preference to a single sigmoid unit and although the two formulations are mathematically equivalent for binary classification, the softmax form yields an explicit probability for each class independently. Only the classification head was trained, with the backbone frozen, at a learning rate of 1 × $10^{-3}$ and freezing the backbone during this phase permits the randomly initialised head to converge without propagating large, poorly directed gradients into the pre-trained feature extractor.
+
+For phase two, the upper sixty layers of the backbone were unfrozen and fine-tuned at a reduced learning rate of 1 × $10^{-4}$ and all batch normalisation layers were held frozen throughout this phase. Permitting batch normalisation layers to update their running statistics on a comparatively small and homogeneous dataset is a recognised cause of models that achieve high validation accuracy while generalising poorly to new data, and freezing them is the standard mitigation.
+
+\subsection{Training Configuration}
+
+We used three callbacks in both phases; early stopping once model improvement ceases, checkpointing of model  to retain best performing weight by validation accuracy and learning rate reductionto refine convergence at the end part of finetuning.
+
+
+
+\section{Edge Device }
+
+\subsection{Hardware}
+
+The Camera Module 3 connects to the Raspberry Pi over the CSI ribbon interface. Three indicator LEDs and an active buzzer connect to the GPIO header. Each LED is driven through a 220\textohm{} series resistor, limiting forward current within the 16 mA per-pin specification of the Raspberry Pi GPIO. The buzzer is an active module incorporating its own oscillator and driver transistor, permitting it to be driven directly from a GPIO pin. Each scan has its data logged on the SD card.
+
+
+\begin{table}[htbp]
+\centering
+\caption{Feedback states of the handheld unit.}
+\label{tab:feedback_states}
+\begin{tabular}{l p{4.2cm} p{3.6cm}}
+\toprule
+\textbf{State} & \textbf{Visual} & \textbf{Audible} \\
+\midrule
+Startup & LED sweep across all three & Rising two-note chirp \\
+Armed / idle & Yellow steady & Silent \\
+Scanning & Yellow brief flicker & Single short tick \\
+\addlinespace
+Healthy & Green steady, \SI{4}{\second} & One clear beep \\
+Diseased & Red blinking, \SI{4}{\second} & Five urgent beeps \\
+Uncertain & Yellow slow blink & Two beeps \\
+\addlinespace
+Leaf withdrawal cue & All indicators dark & Silent \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Mobile Application Development}
+
+\subsection{Application Architecture}
+
+The application is the primary user-facing tool for smartphone-owning farmers. It was developed in Next.js and fastAPI to maintain compatibility with a wide range of affordable devices available in the Ghanaian market. The application is structured around four clearly separated components: the camera capture module, the TFLite inference engine, the result display interface, and the Supabase synchronisation module.
+
+\subsection{Camera and Inference Pipeline}
+
+The application uses the smartphone's built-in camera to capture leaf images directly, with no external hardware required. When the farmer taps the capture button, the application takes a photo using the device camera, preprocesses the image, resizing to 224\texttimes{}224 pixels and normalising pixel values and passes it to the TFLite interpreter for classification. The  model is bundled directly inside the application package as an asset, so the entire inference pipeline operates without any network connection.
+
+\subsection{Multilingual Interface}
+
+The application interface is available in three languages: Twi, Dagbani and English. The selection reflects the linguistic composition of Ghana's maize-producing regions, Twi being widely spoken in Ghana
+Translation is provided by the Ghana NLP API. The service was selected in preference to general-purpose translation providers on the grounds that its models are trained specifically on Ghanaian language data rather than adapted from broader multilingual models. This distinction is material for the present application: agricultural advisory content contains pathological and agrochemical terminology that generic translation systems render unreliably, and a mistranslated treatment instruction carries practical risk rather than merely reading awkwardly
+
+The application incorporates a conversational assistant permitting a user to ask follow-up questions about a diagnosis in natural language. The assistant supports both automatic speech recognition and speech synthesis in all three supported languages, again through the Ghana NLP API, so that a user may speak a question and hear the answer without reading or typing at any point. Figure 3.2 Shows the mobile interface and chatbot
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.48\textwidth]{Figures/WhatsApp Image 2026-08-12 at 12.48.20 AM (4).jpeg}
+  \hfill
+  \includegraphics[width=0.48\textwidth]{Figures/WhatsApp Image 2026-08-12 at 12.48.20 AM (3).jpeg}
+  \caption{Mobile Interface and Chatbot}
+  \label{fig:mobile Interface}
+\end{figure}
+
+
+\subsection{Offline Functionality and Local Storage}
+
+All core functions of the application {\bfseries camera capture, image preprocessing, TFLite inference, and result display}  work entirely without internet access. Each diagnosis result is saved to the device's local storage immediately after classification. The application monitors network availability in the background and initiates cloud synchronisation automatically when a connection is detected.
+
+
+\section{Cloud Synchronisation}
+
+\subsection{Cloud Integration}
+
+Supabase was selected as the cloud backend for both tools. Built on PostgreSQL with a RESTful API and a file storage service, it provides a free tier suitable for a prototype system. Two Supabase services are used: Supabase Storage for holding captured leaf images, and the Supabase PostgreSQL database for logging structured diagnosis records from both the Android application.
+
+
+\subsection{Synchronisation Workflow}
+
+When the Android application detects an active internet connection, it processes its local queue of pending records uploading images to Supabase Storage and writing diagnosis entries to the PostgreSQL database in batched requests to minimise data usage. A synchronisation status indicator within the application shows the user how many records are pending and confirms when uploads are complete.
+
+
+
+\section{ Chapter Summary}
+
+This chapter has described the methodology used to design and build the two-tool MSD detection system. The Android application uses a MobileNetV3 TFLite model running on the smartphone's own camera for fully offline diagnosis, with results synced to Supabase when connectivity is available. The Raspberry pi and pi camera operates as a standalone field device, running a custom lightweight CNN on-board and providing immediate visual feedback through green,yellow and red LEDs, with diagnosis records store on the device. Chapter Four presents the implementation details and results that follow from this methodology.

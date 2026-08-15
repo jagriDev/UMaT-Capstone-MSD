@@ -1,0 +1,98 @@
+% Chapter 1
+\addtocontents{toc}{\vspace{0.8em}}
+\chapter{GENERAL INTRODUCTION} % Main chapter title
+\addtocontents{toc}{\vspace{0.4em}}
+
+\label{Chapter1} % For referencing the chapter elsewhere, use \ref{Chapter1} 
+
+\section{Background of the Study}
+Grain cereal such as maize is a part of our livelihood in Ghana and across Sub-Saharan Africa.
+It is essential in providing food security, household income and national economic stability
+(Acevedo Siaca\textit{ et al}., 2020). Annual maize crop yield loss is estimated approximately to
+40\% according to the Ministry of Food and Agriculture (MoFA), and this is particularly
+among smallholder farmers who form the majority of the agricultural producers in Ghana
+(Taku-Forchu \textit{et al, }2023).
+The maize streak disease (MSD) is considered one of the most destructive diseases in West
+Africa affecting the maize crop. When infection occurs at early growth stages, yield reductions
+can be severe and, in some cases, may lead to near-total crop failure (Alcalá Briseño \textit{et al.},
+2023), making early and accurate detection critical to limiting crop losses. Early detection
+remains a major challenge in rural farming communities. Farmers most often rely on manual
+visual inspection to detect this disease and this approach is subjective, time-consuming,
+and dependent on expert knowledge that is often unavailable in remote areas. As a result,
+infections frequently go unnoticed until they become severe, reducing productivity and farmer
+income (Jafar \textit{et al.}, 2024). Convolutional Neural Networks
+(CNNs) so far have demonstrated promising results in the
+research environment and farm fields (Gole \textit{et al.}, 2023)
+This project addresses that deployment gap.
+
+
+\section{Problem Definition}
+Plant disease detection especially with maize, more often is manual, slow, and unreliable.
+Farmers have hopes on diagnosis from expertise which is hardly accessible in rural Ghana and leaves
+majority of smallholder farmers without being attended to, and the accuracy of
+self-diagnosis varies expertise. While numerous digital disease detection
+solutions are available, the majority depend on smartphones and require internet connectivity, which restricts their effectiveness in rural areas with unreliable networks (Hampf et
+al., 2021). Detection tools typically return a disease label and stop. A farmer informed that
+a crop is infected with MSV still requires knowledge of what action, if any, will limit the
+damage and for a viral disease with no curative treatment, that guidance differs fundamentally
+from the fungicide advice appropriate to fungal pathogens
+
+
+\section{Aim and Objectives }
+The  aim of this project work is to develop an accessible maize streak disease diagnostic
+system for rural Ghana: operating offline where connectivity fails and provides treatment guidance where is does not. 
+
+The specific objectives of this project work are to:
+
+\begin{enumerate}[label=\roman*.]
+	\item Design an embedded device that performs diagnosis on-device with no
+network connectivity;  
+	\item Develop a lightweight model that runs on constrained hardware
+without losing diagnostic accuracy; and
+	\item Provide accessible treatment guidance alongside diagnosis where a
+display is available.    
+
+	
+\end{enumerate}
+
+\section{Scope of the Project}
+This project focuses on the detection of Maize Streak disease in maize using an embedded
+edge device. The system is designed to perform binary classification,
+effectively distinguishing between healthy maize leaves and those infected with MSV. The hardware prototype is engineered for proof-of-concept demonstration, significant engineering work needs to be
+undertaken to ensure durability, weatherproofing, and manufacturing scalability. The mobile application is strategically to empower farmers and agricultural extension officers in low-connectivity rural environments. Cloud synchronisation 3 is limited to the logging of images and diagnosis results and does not include real-time remote
+monitoring or automated model retraining functionality.
+
+\section{Methods Used}
+This project work adopts an approach that integrates:
+
+\begin{enumerate}[label=\roman*.]
+	\item {Review of relevant literature on the proposed topic}      
+	\item {Dataset preparation}    
+	\item {Model Training,Optimisation and Quantization}  
+	\item {Mobile application development and system integration}  
+	\item {Hardware prototyping: camera, three indicator LEDs, active buzzer}  
+    \item {Field testing and Evaluation}
+
+\end{enumerate}
+
+\section{Tools and Facilities Used }
+
+For the success of this project,these are the tools and facilities we used:
+\begin{enumerate}[label=\roman*.]
+	\item {Software Tools and frameworks such as Python, TensorFlow, TensorFlow Lite, NumPy, scikit-learn, Matplotlib, seaborn}      
+	\item {Hardware Components including Raspberry Pi 4 Model B, Pi Camera Module 3,LEDS , Buzzer } 
+	\item {Web Application Framework – Next.js and FastAPI}
+    \item {Dataset from KaraAgro AI Maize Dataset, custom dataset}
+    \item {Computing Facilities such Google Colab for training, Labelbox for annotation}
+    \item {Department laboratory for assembly, 3D printing and field site in Western Region}
+    \item {Information Resources – UMaT Library, IEEE Xplore, ScienceDirect, arXiv,Google scholar}
+	
+\end{enumerate}
+
+\section{Limitations of the Project Work}
+Although this project is on Maize,it does not cover all diseases that affect the maize plant. It is only with our mobile application you will get treatment guidance, this feature is not on our hardware system since it does not use a screen to support visual presentation of results or a speaker to provide audio feedback,it uses just the buzzer and LED to communicate to the farmer.
+
+\section{Organisation of the Project Report}
+The rest  of the thesis is organised as follows: 
+
+Chapter 2 presents a review of relevant literature, comprising maize streak disease, existing disease detection methodologies, and deep learning techniques for plant disease related to this work. Chapter 3 outlines the methodology employed and system design, detailing the hardware architecture,model training pipeline and mobile application design. Chapter 4 presents our results after carrying out our development and discusses the outcome obtained. Chapter 5 summarises the findings, draws conclusions , and provides recommendation for future improvements on the system. 

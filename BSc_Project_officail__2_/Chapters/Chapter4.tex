@@ -1,0 +1,336 @@
+% Chapter 4
+\addtocontents{toc}{\vspace{0.8em}}
+\chapter{RESULTS AND DISCUSSION} % Main chapter title
+\addtocontents{toc}{\vspace{0.4em}}
+\label{Chapter4} % For referencing the chapter elsewhere, use \ref{Chapter4} 
+
+\section{Overview}
+This chapter presents the results of the four experiments described in and discusses their implications. It reports training behaviour, classification performance on the held-out test set, analysis of the observed errors, selection of the operating confidence threshold, verification of the quantised model, field validation of the assembled device and comparison with existing work.
+
+% ============================================================
+\section{Training Results}
+\label{sec:training_results}
+
+Training proceeded in the two phases described in Section 3.5.2.
+Figure 4.1 presents accuracy and loss for both training
+and validation partitions across the combined run, with the transition to
+fine-tuning marked.
+
+Early stopping paused training at epoch 12 of the fine-tuning phase and
+restored the weights from epoch 5, the point of best validation accuracy. The
+curves exhibit no divergence between training and validation performance,
+indicating that overfitting did not occur, and show a clear step improvement at
+the fine-tuning boundary, confirming that unfreezing the upper sixty backbone
+layers contributed measurably to final performance.
+
+One feature of the curves warrants explanation, since it superficially
+resembles an error. Validation accuracy exceeds training accuracy through much
+of the first phase. This is expected rather than anomalous and follows from two
+properties of the training configuration. Augmentation is applied only to the
+training partition, so the model is evaluated on unmodified images while being
+trained on flipped, rotated, translated and colour-jittered ones. Dropout is
+likewise active during training and inactive during evaluation. The model is
+therefore graded on an easier task than the one it is learning.
+
+
+\begin{figure}[H]
+  \centering
+  \figplaceholder{Training and validation accuracy and loss across both phases,\\
+                  with the fine-tuning boundary marked}
+  \includegraphics[width=\textwidth]{Figures/Screenshot from 2026-08-11 12-01-02.png}
+  \includegraphics[width=\textwidth]{Figures/Screenshot from 2026-08-11 12-01-15.png}
+  \caption{Training and validation curves.}
+  \label{fig:training_curves}
+\end{figure}
+
+
+
+
+
+% ============================================================
+\section{Classification Performance}
+\label{sec:classification_performance}
+
+The held-out test partition of 922 images was evaluated once after all
+architectural and hyperparameter decisions had been fixed. The model achieved an
+overall accuracy of 99.02\%. Table~\ref{tab:per_class_metrics} gives the
+per-class metrics.
+
+\begin{table}[htbp]
+\centering
+\caption{Classification performance on the held-out test set.}
+\label{tab:per_class_metrics}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Class} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} & \textbf{Support} \\
+\midrule
+Maize healthy & 0.985 & 0.996 & 0.990 & 462 \\
+Maize streak  & 0.996 & 0.985 & 0.990 & 460 \\
+\addlinespace
+Macro average & 0.990 & 0.990 & 0.990 & 922 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Figure 4.2 gives the confusion matrix.
+
+
+
+\begin{figure}[H]
+  \centering
+  \figplaceholder{Confusion matrix on the held-out test set}}
+  \includegraphics[width=\textwidth]{Figures/Screenshot from 2026-08-11 14-13-44.png}
+  \caption{Confusion matrix.}
+  \label{fig:training_curves}
+\end{figure}
+
+
+% ============================================================
+\section{Error Analysis}
+\label{sec:error_analysis}
+
+The aggregate accuracy figure conceals a structure in the errors that is
+material to the intended application. Nine misclassifications occurred across
+the 922 test images. Of these, seven were infected leaves classified as healthy
+and two were healthy leaves classified as infected.
+
+The errors are therefore asymmetric and the asymmetry falls in the more costly
+direction. The per-class recall figures express the same fact: recall on the
+healthy class is 0.996, while recall on the diseased class is 0.985. The model
+is measurably better at recognising healthy tissue than at recognising
+infection.
+
+
+
+% ============================================================
+\section{Confidence Threshold Selection}
+\label{sec:threshold_selection}
+
+Candidate confidence thresholds were swept across the test set, recording at
+each the proportion of scans answered and the accuracy among those answered.
+Table~\ref{tab:threshold_sweep} presents the results in both proportional and
+absolute terms.
+
+\begin{table}[htbp]
+\centering
+\caption{Confidence threshold sweep on the test set ($n = 922$).}
+\label{tab:threshold_sweep}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Threshold} & \textbf{Answered} & \textbf{Withheld}
+  & \textbf{Errors remaining} & \textbf{Errors intercepted} \\
+\midrule
+0.70 & 912 (98.9\%) & 10 & 5 & 4 of 9 \\
+0.80 & 906 (98.3\%) & 16 & 5 & 4 of 9 \\
+0.85 & 904 (98.0\%) & 18 & 4 & 5 of 9 \\
+0.90 & 899 (97.5\%) & 23 & 2 & 7 of 9 \\
+0.95 & 895 (97.1\%) & 27 & 2 & 7 of 9 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+The trade-off is not uniform across the range. Between 0.85 and 0.90, five
+additional scans are withheld and two additional errors are intercepted, a
+favourable exchange for a screening application. Between 0.90 and 0.95, four
+additional scans are withheld and no additional errors are intercepted.
+
+The threshold 0.90 therefore strictly dominates 0.95, it intercepts the same
+errors while returning more answers. The value 0.90 was adopted on this basis even though two errors persist above the threshold. On these the model is confident and
+incorrect, and no threshold can recover them. The mean confidence across the
+test set is 0.992, meaning the distribution is heavily concentrated near unity;
+a threshold set high enough to exclude the two confident errors would
+simultaneously reject a large proportion of correct predictions. Two errors
+therefore represents the floor of what confidence gating can achieve on this
+model, and improvement beyond it requires a change to the model rather than to
+the decision rule.
+
+Figure 4.3 shows a diagram of the thresholds
+
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{Figures/confidence_threshold_0_9.png}
+  \caption{Selected confidence threshold.}
+  \label{fig:Confidence THreshold}
+\end{figure}
+
+
+% ============================================================
+\section{Quantisation Verification}
+\label{sec:quantisation}
+
+The float and quantised models were evaluated on the complete test set and their
+outputs compared image by image. Table~\ref{tab:quantisation} presents the
+results.
+
+\begin{table}[htbp]
+\centering
+\caption{Quantisation verification results.}
+\label{tab:quantisation}
+\begin{tabular}{lr}
+\toprule
+\textbf{Measure} & \textbf{Value} \\
+\midrule
+Keras model accuracy (float32)              & 99.02\% \\
+TensorFlow Lite model accuracy (quantised)  & 98.37\% \\
+\addlinespace
+Mean absolute probability drift             & 0.009 \\
+Maximum probability drift on a single image & 0.588 \\
+\addlinespace
+Predictions changed by quantisation         & 8 of 922 (0.87\%) \\
+Confidence range of all disagreements       & 0.565--0.794 \\
+Predictions changed above the operating threshold & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+% ============================================================
+\section{Field Validation}
+\label{sec:field_validation}
+
+The assembled device was evaluated on ground-truthed maize leaves under natural
+daylight, following the protocol described, Figure 4.4 shows the device being te. This evaluation
+differs from the preceding experiments in a fundamental respect: the images are
+captured by the device's own camera and optics, under uncontrolled illumination,
+on leaves that were not present in the training dataset in any form.
+
+\begin{figure}[H]
+  \centering
+  \figplaceholder{Device in field use, and representative healthy and diseased indications}
+  \includegraphics[width=\textwidth]{Figures/Screenshot from 2026-08-12 00-13-53.png}
+  \caption{Field validation.}
+  \label{fig:field_validation}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Field confusion matrix.}
+Table 4.4 is the confusion matrix after carrying out the field test.
+\label{tab:field_confusion}
+\begin{tabular}{lrrr}
+\toprule
+ & \multicolumn{3}{c}{\textbf{Reported}} \\
+\cmidrule(l){2-4}
+\textbf{Actual} & \textbf{Healthy} & \textbf{Streak} & \textbf{Uncertain} \\
+\midrule
+Maize healthy & \tbc{25} & \tbc{1} & \tbc{4} \\
+Maize streak  & \tbc{3} & \tbc{22} & \tbc{5} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+
+% ============================================================
+\section{System Performance}
+\label{sec:system_performance}
+
+Inference latency, time from leaf presentation to indication, and power
+consumption characterise the practical usability of the device independently of
+its classification accuracy.
+
+\tbcnote{Measure and report: mean inference latency on the Raspberry Pi~4; mean
+elapsed time from leaf presentation to result indication; model file size before
+and after quantisation; and, if instrumentation permits, power draw during idle
+polling and during inference.}
+
+% ============================================================
+\section{Mobile Application interface}
+Figure 4.5 shows the mobile application interface
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.48\textwidth]{Figures/WhatsApp Image 2026-08-12 at 12.48.20 AM (1).jpeg}
+  \hfill
+  \includegraphics[width=0.48\textwidth]{Figures/WhatsApp Image 2026-08-12 at 12.48.20 AM.jpeg}
+  \caption{Mobile application test}
+  \label{fig:confidence_threshold}
+\end{figure}
+
+\section{Comparison with Existing Work}
+\label{sec:comparison}
+
+Table~\ref{tab:comparison} positions the present work against the systems
+reviewed in Chapter Two.
+
+\begin{table}[htbp]
+\centering
+\caption{Comparison with existing systems.}
+\label{tab:comparison}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{L{3.4cm} L{2.2cm} L{2.5cm} c L{2.6cm} c}
+\toprule
+\textbf{System} & \textbf{Platform} & \textbf{Connectivity}
+  & \textbf{Classes} & \textbf{Languages} & \textbf{Voice} \\
+\midrule
+Plantix                        & Smartphone & Required     & 400+ & English & No \\
+PlantVillage Nuru              & Smartphone & Not required & Few  & English & No \\
+Sibiya \& Sumbwanyambe (2019)  & Smartphone & Required     & 3    & English & No \\
+\addlinespace
+This work - device           & Dedicated hardware & Not required & 2 & None needed & No \\
+This work - MaizeGuard       & Mobile app & Partial    & 2    & Twi, Dagbani, English & Yes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+Every prior system in the table requires the user to own and operate a
+smartphone, and most additionally require network connectivity. All have
+their interface exclusively in written English, and none offers voice
+interaction. This work relaxes these assumptions along two independent
+axes, the edge device requires neither a smartphone nor connectivity nor the
+ability to read. With where a smartphone and connectivity are
+available, removes the language and literacy barriers through Twi and Dagbani
+support and through speech interaction in all three languages. The app can work online for disease diagnosis but require internet to use feature such as the video guide to treatment.
+
+The two subsystems therefore address distinct user populations, and together
+span a wider range of circumstances than any single reviewed system: a farmer
+with no phone, a farmer with a phone who reads a Ghanaian language, and a farmer
+with a phone who does not read at all.
+
+% ============================================================
+\section{Discussion}
+\label{sec:discussion}
+
+Four observations follow from the results presented.
+
+\paragraph{The contribution is delivery rather than accuracy.}
+The 99.02\% achieved here is comparable to figures reported in the
+existing literature, and no claim of superior classification performance is
+advanced. What differs is that this accuracy is delivered on hardware that operates with no network connection and no smartphone, through
+an interface requiring neither literacy nor familiarity with digital devices.
+
+
+\paragraph{Quantisation must be assessed against the operating point.}
+Aggregate accuracy fell by 0.65 percentage points, but every affected prediction
+lay below the threshold at which the device acts. Assessing quantisation by raw
+agreement would have produced an incorrect deployment decision. This observation
+generalises beyond the present system to any deployed classifier applying a
+decision threshold.
+
+\paragraph{Accessibility was treated as a design axis rather than a feature.}
+The system relaxes three distinct assumptions that the reviewed literature makes
+uniformly: that the user owns a smartphone, that connectivity is available, and
+that the user reads English. The edge device addresses the first two; the mobile
+application's Twi and Dagbani support and its speech interface address the third.
+The reviewed systems has none of them.
+
+
+% ============================================================
+\section{Chapter Summary}
+\label{sec:chapter4_summary}
+
+This chapter has reported the results of four experiments. The trained model
+achieved 99.02 per cent accuracy on a held-out test set of 922 images of which seven of nine were
+infected leaves reported as healthy. A confidence threshold of 0.90 was selected
+empirically, intercepting seven of the nine errors while withholding
+approximately one scan in forty, and was shown to strictly dominate the higher
+candidate value of 0.95. Quantisation reduced aggregate accuracy by 0.65
+percentage points but altered no prediction above the operating threshold,
+leaving deployed accuracy unchanged. Field validation results are reported in Table 4.4
+
+
+
+ 
